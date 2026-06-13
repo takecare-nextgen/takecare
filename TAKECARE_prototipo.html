@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAKECARE — Prototipo de app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1C3144; --steel:#5A7490; --mint:#7EC8A0; --mint-deep:#2E7D5A;
+    --paper:#FBFCFD; --cloud:#EEF3F8; --line:#DCE5EE; --ink:#1C3144; --muted:#647688;
+    --sans:'Inter',-apple-system,sans-serif; --serif:'Fraunces',Georgia,serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:var(--sans); color:var(--ink);
+    background:radial-gradient(1200px 700px at 50% -10%, #E4ECF5 0%, #DCE7F2 40%, #D2DEEC 100%);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:40px 16px 60px; -webkit-font-smoothing:antialiased;}
+  .caption{text-align:center; margin-bottom:30px; max-width:540px;}
+  .caption .badge{display:inline-block; font-size:11px; font-weight:600; letter-spacing:.22em; text-transform:uppercase; color:var(--mint-deep); margin-bottom:10px;}
+  .caption h1{font-family:var(--serif); font-weight:500; font-size:26px; color:var(--navy); letter-spacing:-.01em;}
+  .caption p{font-size:13px; color:var(--muted); margin-top:8px; line-height:1.55;}
+
+  .phone{width:380px; height:800px; max-width:92vw; background:var(--navy); border-radius:46px; padding:13px;
+    box-shadow:0 50px 90px -30px rgba(28,49,68,.55), 0 12px 24px rgba(28,49,68,.18); position:relative;}
+  .notch{position:absolute; top:24px; left:50%; transform:translateX(-50%); width:118px; height:26px; background:var(--navy); border-radius:14px; z-index:5;}
+  .screen{width:100%; height:100%; background:var(--paper); border-radius:34px; overflow:hidden; position:relative; display:flex; flex-direction:column;}
+  .statusbar{display:flex; justify-content:space-between; align-items:center; padding:18px 28px 0; font-size:13px; font-weight:600; color:var(--navy); flex:0 0 auto; z-index:2;}
+  .statusbar .batt{width:20px; height:11px; border:1.4px solid var(--navy); border-radius:3px; position:relative;}
+  .statusbar .batt::after{content:''; position:absolute; right:-3px; top:3px; width:2px; height:5px; background:var(--navy); border-radius:0 2px 2px 0;}
+  .view{flex:1 1 auto; overflow-y:auto;}
+  .view::-webkit-scrollbar{width:0;}
+
+  /* ════ ONBOARDING ════ */
+  .onboarding{position:absolute; inset:0; background:var(--paper); z-index:30; display:flex; flex-direction:column; border-radius:34px;}
+  .onboarding.hidden{display:none;}
+  .lang-btn{position:absolute; top:54px; right:24px; z-index:6; background:#fff; border:1px solid var(--line); border-radius:8px; padding:5px 10px; font-family:var(--sans); font-size:12px; font-weight:600; color:var(--steel); cursor:pointer;}
+  .lang-btn:hover{border-color:var(--steel); background:var(--cloud);}
+  .ob-bar{display:flex; gap:5px; padding:54px 26px 0;}
+  .ob-bar.hide{visibility:hidden;}
+  .ob-seg{flex:1; height:4px; border-radius:99px; background:var(--cloud);}
+  .ob-seg.on{background:var(--mint);}
+  .ob-scroll{flex:1; overflow-y:auto; padding:22px 26px 0;}
+  .ob-scroll::-webkit-scrollbar{width:0;}
+  .ob-step{display:none;} .ob-step.show{display:block; animation:fade .3s ease;}
+  .ob-kicker{font-size:11px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--steel);}
+  .ob-head{font-family:var(--serif); font-weight:500; font-size:23px; color:var(--navy); line-height:1.2; margin-top:10px;}
+  .ob-sub{font-size:13px; color:var(--muted); margin-top:9px; line-height:1.55;}
+  .field{margin-top:18px;}
+  .field label{display:block; font-size:12px; font-weight:600; color:var(--navy); margin-bottom:7px;}
+  .field input{width:100%; font-family:var(--sans); font-size:14px; color:var(--navy); padding:12px 14px; border:1px solid var(--line); border-radius:11px; background:#fff;}
+  .field input:focus{outline:none; border-color:var(--steel);}
+  .field input::placeholder{color:#A9B4C0;}
+  .opt-grid{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;}
+  .opt{font-size:13px; font-weight:500; padding:9px 14px; border-radius:11px; border:1px solid var(--line); background:#fff; color:var(--navy); cursor:pointer; transition:.18s;}
+  .opt:hover{border-color:var(--steel);} .opt.sel{background:var(--navy); border-color:var(--navy); color:#fff;}
+  .grp-label{font-size:12px; font-weight:600; color:var(--navy); margin-top:20px;}
+
+  /* SMS */
+  .sms-row{display:flex; gap:12px; justify-content:center; margin-top:26px;}
+  .sms-box{width:52px; height:62px; text-align:center; font-family:var(--serif); font-size:26px; font-weight:600; color:var(--navy); border:1px solid var(--line); border-radius:13px; background:#fff;}
+  .sms-box:focus{outline:none; border-color:var(--mint); box-shadow:0 0 0 3px rgba(126,200,160,.25);}
+  .sms-resend{text-align:center; margin-top:22px; font-size:12px; color:var(--steel); font-weight:500; cursor:pointer;}
+  .sms-resend:hover{text-decoration:underline;}
+  .sms-phone{text-align:center; margin-top:6px; font-size:13px; color:var(--navy); font-weight:600;}
+
+  /* certificados */
+  .switch-row{display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--line);}
+  .switch-row:last-of-type{border-bottom:none;}
+  .switch-row .sw-txt .t{font-size:13px; font-weight:600; color:var(--navy);}
+  .switch-row .sw-txt .s{font-size:11px; color:var(--muted); margin-top:2px;}
+  .toggle{width:44px; height:26px; border-radius:99px; background:var(--cloud); border:1px solid var(--line); position:relative; cursor:pointer; flex:0 0 auto; transition:.2s;}
+  .toggle::after{content:''; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.2); transition:.2s;}
+  .toggle.on{background:var(--mint); border-color:var(--mint);} .toggle.on::after{left:20px;}
+  .dropzone{margin-top:20px; border:1.5px dashed #C2D0E0; border-radius:14px; padding:22px; text-align:center; cursor:pointer; transition:.2s; background:#fff;}
+  .dropzone:hover{border-color:var(--steel); background:var(--cloud);}
+  .dropzone svg{width:26px; height:26px; stroke:var(--steel); fill:none; stroke-width:1.8;}
+  .dropzone .t{font-size:13px; font-weight:600; color:var(--navy); margin-top:8px;}
+  .dropzone .s{font-size:11px; color:var(--muted); margin-top:3px;}
+  .file-chip{display:flex; align-items:center; gap:9px; margin-top:10px; padding:10px 13px; border:1px solid var(--line); border-radius:11px; background:#fff; font-size:12px; color:var(--navy); font-weight:500;}
+  .file-chip .fok{width:18px; height:18px; border-radius:50%; background:#E6F4EC; display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
+  .file-chip .fok svg{width:10px; height:10px; fill:none; stroke:var(--mint-deep); stroke-width:3;}
+  .file-chip .rm{margin-left:auto; color:var(--muted); cursor:pointer; font-size:16px; line-height:1;}
+
+  .pay-card{margin-top:20px; border:1px solid var(--line); border-radius:16px; background:#fff; overflow:hidden;}
+  .pay-amt{background:var(--navy); color:var(--paper); padding:20px; text-align:center;}
+  .pay-amt .n{font-family:var(--serif); font-size:40px; font-weight:600;}
+  .pay-amt .r{font-size:11px; color:var(--mint); margin-top:4px;}
+  .pay-rows{padding:6px 16px 10px;}
+  .pay-li{display:flex; gap:10px; align-items:flex-start; padding:11px 0; border-bottom:1px solid var(--line); font-size:12px; color:var(--muted); line-height:1.4;}
+  .pay-li:last-child{border-bottom:none;}
+  .pay-li .ck{width:17px; height:17px; border-radius:50%; background:#E6F4EC; flex:0 0 auto; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+  .pay-li .ck svg{width:9px; height:9px; fill:none; stroke:var(--mint-deep); stroke-width:3;}
+  .pay-li b{color:var(--navy);}
+
+  .ob-done{text-align:center; padding-top:30px;}
+  .ob-check{width:84px; height:84px; border-radius:50%; background:#E6F4EC; margin:0 auto 22px; display:flex; align-items:center; justify-content:center;}
+  .ob-check svg{width:38px; height:38px; fill:none; stroke:var(--mint-deep); stroke-width:2.5;}
+  .ob-foot{flex:0 0 auto; padding:14px 26px 22px; display:flex; gap:10px; align-items:center; border-top:1px solid var(--line); background:var(--paper);}
+  .btn-ghost-ob{font-family:var(--sans); border:1px solid var(--line); background:#fff; color:var(--navy); font-weight:600; font-size:13px; padding:13px 18px; border-radius:12px; cursor:pointer;}
+  .btn-ghost-ob:hover{border-color:var(--steel); background:var(--cloud);}
+  .btn-fill-ob{flex:1; font-family:var(--sans); border:none; background:var(--navy); color:#fff; font-weight:600; font-size:14px; padding:14px; border-radius:12px; cursor:pointer;}
+  .btn-fill-ob:hover{filter:brightness(1.1);}
+  .skip{display:block; text-align:center; padding:0 0 16px; font-size:12px; color:var(--steel); cursor:pointer; font-weight:500;}
+  .skip:hover{text-decoration:underline;}
+  .wel{height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 30px;}
+  .wel .logo-big{display:flex; align-items:center; gap:11px; margin-bottom:26px;}
+  .wel .logo-big svg{width:40px; height:40px;}
+  .wel .logo-big span{font-family:var(--sans); font-weight:700; font-size:24px; letter-spacing:.06em; color:var(--navy);}
+  .wel h2{font-family:var(--serif); font-weight:500; font-size:27px; color:var(--navy); line-height:1.18;}
+  .wel p{font-size:14px; color:var(--muted); margin-top:14px; line-height:1.6; max-width:280px;}
+  .wel .tagline{font-family:var(--serif); font-style:italic; font-size:13px; color:var(--steel); margin-top:20px;}
+
+  /* ════ APP ════ */
+  .app-head{display:flex; align-items:center; justify-content:space-between; padding:20px 24px 6px;}
+  .logo{display:flex; align-items:center; gap:9px;}
+  .logo svg{width:26px; height:26px;}
+  .logo .word{font-weight:700; font-size:17px; letter-spacing:.05em; color:var(--navy);}
+  .avatar{width:36px; height:36px; border-radius:50%; background:var(--cloud); color:var(--navy); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:13px; border:1px solid var(--line);}
+  .greet{padding:6px 24px 4px; font-size:14px; color:var(--muted); line-height:1.5;}
+  .greet b{color:var(--navy); font-weight:600;}
+  .sec-label{padding:22px 24px 10px; font-size:11px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:var(--steel);}
+  .card{margin:0 18px 12px; border:1px solid var(--line); background:#fff; border-radius:18px; padding:16px 17px; display:flex; flex-direction:column; gap:11px; cursor:pointer; transition:transform .15s, box-shadow .2s, border-color .2s;}
+  .card:hover{transform:translateY(-2px); box-shadow:0 16px 34px -18px rgba(28,49,68,.4); border-color:#C7D5E4;}
+  .card.feat{background:var(--navy); border-color:var(--navy); color:var(--paper);}
+  .card-row{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .card-title{font-weight:600; font-size:15px; line-height:1.25;}
+  .card-pay{font-weight:700; font-size:15px; white-space:nowrap; font-variant-numeric:tabular-nums;}
+  .card.feat .card-pay{color:var(--mint);}
+  .chips{display:flex; gap:7px; flex-wrap:wrap;}
+  .chip{font-size:10px; padding:4px 10px; border-radius:999px; background:var(--cloud); color:var(--steel); letter-spacing:.04em; font-weight:600;}
+  .chip.key{background:var(--mint); color:var(--navy);}
+  .card.feat .chip{background:rgba(255,255,255,.12); color:#cfe5d9;} .card.feat .chip.key{background:var(--mint); color:var(--navy);}
+  .card-meta{font-size:11px; color:var(--muted); display:flex; gap:8px; align-items:center;}
+  .card.feat .card-meta{color:rgba(255,255,255,.6);}
+  .card-foot{display:flex; align-items:center; justify-content:space-between; margin-top:2px; font-size:12px; font-weight:600;}
+  .card .open-x{color:var(--steel);} .card.feat .open-x{color:var(--mint);}
+  .pill-sel{font-size:10px; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--mint); color:var(--navy);}
+  .det-top{display:flex; align-items:center; gap:12px; padding:18px 22px 4px;}
+  .back{width:36px; height:36px; border-radius:11px; border:1px solid var(--line); background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--navy);}
+  .back svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2.2;}
+  .det-top .lab{font-size:11px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:var(--steel);}
+  .det-hero{padding:10px 24px 0;}
+  .det-hero h2{font-family:var(--serif); font-weight:600; font-size:23px; color:var(--navy); line-height:1.15;}
+  .det-pay{display:flex; align-items:baseline; gap:8px; margin-top:8px;}
+  .det-pay b{font-size:22px; color:var(--navy);}
+  .det-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 18px 0;}
+  .det-cell{border:1px solid var(--line); background:#fff; border-radius:13px; padding:12px 14px;}
+  .det-cell .k{font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--steel); font-weight:600;}
+  .det-cell .v{font-size:13px; color:var(--navy); font-weight:600; margin-top:4px;}
+  .det-desc{font-size:13px; color:var(--muted); line-height:1.6; padding:18px 24px 0;}
+  .train-box{margin:18px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(180deg,#fff,#FAFCFE); overflow:hidden;}
+  .train-head{display:flex; align-items:center; gap:10px; padding:15px 16px; border-bottom:1px solid var(--line);}
+  .train-head .tt{font-size:13px; font-weight:600; color:var(--navy);}
+  .train-head .lock{margin-left:auto; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--steel); display:flex; align-items:center; gap:5px;}
+  .train-head .lock.open{color:var(--mint-deep);}
+  .train-li{display:flex; align-items:center; gap:11px; padding:12px 16px; border-bottom:1px solid var(--line); font-size:13px;}
+  .train-li:last-child{border-bottom:none;}
+  .train-li .ico{width:24px; height:24px; border-radius:7px; background:var(--cloud); flex:0 0 auto;}
+  .train-li.unlocked .ico{background:#E6F4EC;}
+  .train-li .nm{color:var(--navy); font-weight:500;}
+  .train-li .st{margin-left:auto; font-size:10px; color:var(--muted); font-weight:600;}
+  .train-locked .train-li{opacity:.55;}
+  .det-apply{padding:18px;}
+  .btn-apply{width:100%; border:none; cursor:pointer; font-family:var(--sans); font-weight:600; font-size:15px; padding:15px; border-radius:13px; background:var(--navy); color:#fff;}
+  .btn-apply:hover{filter:brightness(1.1);}
+  .btn-apply.review{background:var(--steel); pointer-events:none;}
+  .btn-apply.done{background:var(--mint); color:var(--navy); pointer-events:none;}
+  .ag-item{margin:0 18px 12px; display:flex; gap:14px; border:1px solid var(--line); background:#fff; border-radius:16px; padding:14px 16px;}
+  .ag-date{flex:0 0 52px; text-align:center; border-right:1px solid var(--line); padding-right:14px; display:flex; flex-direction:column; justify-content:center;}
+  .ag-date .d{font-family:var(--serif); font-size:22px; font-weight:600; color:var(--navy); line-height:1;}
+  .ag-date .m{font-size:10px; text-transform:uppercase; letter-spacing:.12em; color:var(--steel); margin-top:4px;}
+  .ag-body .t{font-size:14px; font-weight:600; color:var(--navy);}
+  .ag-body .s{font-size:12px; color:var(--muted); margin-top:3px;}
+  .ag-tag{display:inline-block; margin-top:7px; font-size:10px; font-weight:600; padding:3px 9px; border-radius:999px;}
+  .ag-tag.on{background:#E6F4EC; color:var(--mint-deep);} .ag-tag.pend{background:#FBF1E3; color:#9A6B1E;}
+  .trial-banner{margin:18px 18px 4px; border-radius:16px; overflow:hidden; border:1px solid var(--line);}
+  .trial-banner.locked{background:#fff;} .trial-banner.open{background:var(--navy); border-color:var(--navy);}
+  .tb-in{padding:16px;}
+  .trial-banner.locked .tb-in{display:flex; gap:13px; align-items:center;}
+  .tb-lock-ico{width:40px; height:40px; border-radius:11px; background:var(--cloud); display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
+  .tb-lock-ico svg{width:18px; height:18px; fill:none; stroke:var(--steel); stroke-width:2;}
+  .tb-lock-txt .t{font-size:13px; font-weight:600; color:var(--navy);}
+  .tb-lock-txt .s{font-size:11px; color:var(--muted); margin-top:2px; line-height:1.4;}
+  .trial-banner.open .eyebrow{font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--mint); display:flex; align-items:center; gap:7px;}
+  .trial-banner.open h3{font-family:var(--serif); font-weight:500; font-size:18px; color:var(--paper); margin-top:7px;}
+  .trial-banner.open p{font-size:12px; color:rgba(255,255,255,.7); margin-top:5px; line-height:1.5;}
+  .course{margin:0 18px 12px; border:1px solid var(--line); background:#fff; border-radius:16px; padding:15px 16px;}
+  .course.trial{border-color:#C7E3D2; background:linear-gradient(180deg,#fff,#F6FBF8);}
+  .course-top{display:flex; justify-content:space-between; align-items:center; gap:10px;}
+  .course-name{font-size:14px; font-weight:600; color:var(--navy);}
+  .course-sub{font-size:11px; color:var(--muted); margin-top:2px;}
+  .badge-cert{font-size:9px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:4px 8px; border-radius:6px; background:var(--cloud); color:var(--steel);}
+  .badge-cert.done,.badge-cert.req{background:#E6F4EC; color:var(--mint-deep);}
+  .bar{height:6px; background:var(--cloud); border-radius:999px; margin-top:13px; overflow:hidden;}
+  .bar > i{display:block; height:100%; background:var(--mint); border-radius:999px;}
+  .course-foot{display:flex; justify-content:space-between; align-items:center; margin-top:11px;}
+  .course-pct{font-size:11px; color:var(--muted); font-weight:600;}
+  .course-btn{font-family:var(--sans); border:1px solid var(--line); background:#fff; color:var(--navy); font-weight:600; font-size:11px; padding:7px 13px; border-radius:8px; cursor:pointer;}
+  .course-btn:hover{border-color:var(--steel); background:var(--cloud);} .course-btn.solid{background:var(--navy); color:#fff; border-color:var(--navy);}
+  .prof-head{display:flex; flex-direction:column; align-items:center; text-align:center; padding:18px 24px 4px;}
+  .prof-av{width:74px; height:74px; border-radius:50%; background:var(--navy); color:var(--paper); display:flex; align-items:center; justify-content:center; font-family:var(--serif); font-size:26px; font-weight:600;}
+  .prof-name{font-family:var(--serif); font-size:20px; font-weight:600; color:var(--navy); margin-top:12px;}
+  .prof-role{font-size:12px; color:var(--steel); margin-top:3px;}
+  .ring-wrap{display:flex; justify-content:center; gap:26px; margin:18px 0 4px;}
+  .stat-b{text-align:center;} .stat-b .n{font-family:var(--serif); font-size:22px; font-weight:600; color:var(--navy);}
+  .stat-b .l{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; margin-top:3px;}
+  .prof-list{margin:14px 18px 0; border:1px solid var(--line); background:#fff; border-radius:16px; overflow:hidden;}
+  .prof-li{display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--line); font-size:13px;}
+  .prof-li:last-child{border-bottom:none;}
+  .prof-li .k{color:var(--muted);} .prof-li .v{color:var(--navy); font-weight:600; display:flex; align-items:center; gap:7px;}
+  .tick{width:16px; height:16px; border-radius:50%; background:var(--mint); display:inline-flex; align-items:center; justify-content:center;}
+  .tick svg{width:9px; height:9px;}
+  .lang-pick{display:flex; gap:8px; margin:6px 18px 0;}
+  .lang-pick button{flex:1; font-family:var(--sans); border:1px solid var(--line); background:#fff; color:var(--steel); font-weight:600; font-size:12px; padding:10px; border-radius:11px; cursor:pointer;}
+  .lang-pick button.on{background:var(--navy); border-color:var(--navy); color:#fff;}
+  .tabbar{flex:0 0 auto; display:flex; padding:8px 12px 22px; gap:4px; border-top:1px solid var(--line); background:rgba(251,252,253,.92);}
+  .tab{position:relative; flex:1; background:none; border:none; cursor:pointer; padding:8px 4px; display:flex; flex-direction:column; align-items:center; gap:6px; font-family:var(--sans); font-size:10px; font-weight:600; color:var(--muted);}
+  .tab svg{width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.7;}
+  .tab.active{color:var(--navy);} .tab.active svg{stroke:var(--navy);}
+  .tab .dot{position:absolute; top:5px; right:calc(50% - 18px); width:8px; height:8px; border-radius:50%; background:var(--mint); border:1.5px solid var(--paper); display:none;}
+  .tab .dot.on{display:block;}
+  .panel{display:none;} .panel.show{display:block; animation:fade .28s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+  @media (prefers-reduced-motion:reduce){.panel.show,.ob-step.show{animation:none;}}
+  .pad-bottom{height:14px;}
+  .toast{position:absolute; left:50%; bottom:108px; transform:translateX(-50%) translateY(20px); background:var(--navy); color:#fff; font-size:12px; font-weight:500; padding:12px 18px; border-radius:11px; opacity:0; pointer-events:none; transition:.3s; z-index:40; max-width:300px; text-align:center; line-height:1.4; box-shadow:0 12px 30px -8px rgba(28,49,68,.5);}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* ════ ROLE PICK ════ */
+  .rolepick{position:absolute; inset:0; background:var(--paper); z-index:35; display:flex; flex-direction:column; justify-content:center; padding:0 28px; border-radius:34px;}
+  .rolepick.hidden{display:none;}
+  .rp-logo{display:flex; align-items:center; gap:10px; justify-content:center; margin-bottom:8px;}
+  .rp-logo svg{width:32px; height:32px;}
+  .rp-logo span{font-family:var(--sans); font-weight:700; font-size:20px; letter-spacing:.06em; color:var(--navy);}
+  .rp-sub{text-align:center; font-size:13px; color:var(--muted); margin-bottom:30px;}
+  .role-card{border:1px solid var(--line); background:#fff; border-radius:18px; padding:20px; margin-bottom:14px; cursor:pointer; transition:.18s; display:flex; gap:15px; align-items:center;}
+  .role-card:hover{border-color:var(--steel); transform:translateY(-2px); box-shadow:0 16px 34px -20px rgba(28,49,68,.4);}
+  .role-card.dark{background:var(--navy); border-color:var(--navy);}
+  .rc-ico{width:48px; height:48px; border-radius:13px; background:var(--cloud); display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
+  .role-card.dark .rc-ico{background:rgba(255,255,255,.12);}
+  .rc-ico svg{width:24px; height:24px; fill:none; stroke:var(--navy); stroke-width:1.8;}
+  .role-card.dark .rc-ico svg{stroke:var(--mint);}
+  .rc-tx h3{font-family:var(--serif); font-weight:600; font-size:17px; color:var(--navy);}
+  .role-card.dark .rc-tx h3{color:var(--paper);}
+  .rc-tx p{font-size:12px; color:var(--muted); margin-top:3px; line-height:1.4;}
+  .role-card.dark .rc-tx p{color:rgba(255,255,255,.65);}
+
+  /* ════ ADMIN ════ */
+  .adm-head{display:flex; align-items:center; justify-content:space-between; padding:20px 24px 6px;}
+  .adm-badge{font-size:9px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--steel); border:1px solid var(--line); padding:3px 7px; border-radius:6px; margin-left:8px;}
+  .switch-view{font-size:11px; color:var(--steel); cursor:pointer; font-weight:600;}
+  .switch-view:hover{text-decoration:underline;}
+  .kpi-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 18px;}
+  .kpi{border:1px solid var(--line); background:#fff; border-radius:16px; padding:16px;}
+  .kpi .n{font-family:var(--serif); font-size:30px; font-weight:600; color:var(--navy); line-height:1;}
+  .kpi .n span{color:var(--mint-deep); font-size:18px;}
+  .kpi .l{font-size:11px; color:var(--muted); margin-top:6px; line-height:1.35;}
+  .act-li{display:flex; gap:11px; margin:0 18px 10px; padding:13px 15px; border:1px solid var(--line); border-radius:14px; background:#fff;}
+  .act-li .ad{width:8px; height:8px; border-radius:50%; background:var(--mint); margin-top:5px; flex:0 0 auto;}
+  .act-li .at{font-size:13px; color:var(--navy); font-weight:500;}
+  .act-li .as{font-size:11px; color:var(--muted); margin-top:2px;}
+  .pub-btn{margin:0 18px; width:calc(100% - 36px); font-family:var(--sans); border:none; background:var(--navy); color:#fff; font-weight:600; font-size:14px; padding:14px; border-radius:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;}
+  .pub-btn:hover{filter:brightness(1.1);}
+  .pub-btn svg{width:16px; height:16px; fill:none; stroke:#fff; stroke-width:2.4;}
+  .vac-card{margin:0 18px 12px; border:1px solid var(--line); background:#fff; border-radius:16px; padding:15px 16px; cursor:pointer; transition:.18s;}
+  .vac-card:hover{border-color:#C7D5E4; transform:translateY(-2px); box-shadow:0 14px 30px -18px rgba(28,49,68,.35);}
+  .vac-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .vac-title{font-size:15px; font-weight:600; color:var(--navy); line-height:1.25;}
+  .vac-pay{font-size:14px; font-weight:700; color:var(--navy); white-space:nowrap;}
+  .vac-meta{font-size:11px; color:var(--muted); margin-top:6px;}
+  .vac-foot{display:flex; align-items:center; justify-content:space-between; margin-top:11px;}
+  .status-pill{font-size:10px; font-weight:700; letter-spacing:.04em; padding:4px 10px; border-radius:999px;}
+  .status-pill.active{background:#E6F4EC; color:var(--mint-deep);}
+  .status-pill.pend{background:#FBF1E3; color:#9A6B1E;}
+  .status-pill.verif{background:#E6F4EC; color:var(--mint-deep);}
+  .vac-cands{font-size:11px; color:var(--steel); font-weight:600;}
+  .search{margin:14px 18px 12px;}
+  .search input{width:100%; font-family:var(--sans); font-size:13px; color:var(--navy); padding:11px 14px; border:1px solid var(--line); border-radius:11px; background:#fff;}
+  .search input:focus{outline:none; border-color:var(--steel);}
+  .nurse-card{margin:0 18px 10px; display:flex; gap:12px; align-items:center; border:1px solid var(--line); background:#fff; border-radius:14px; padding:13px 14px;}
+  .nurse-card .nav-av{width:42px; height:42px; border-radius:50%; background:var(--navy); color:var(--paper); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:13px; flex:0 0 auto;}
+  .nurse-card .nbody{flex:1; min-width:0;}
+  .nurse-card .nname{font-size:14px; font-weight:600; color:var(--navy);}
+  .nurse-card .nrole{font-size:11px; color:var(--muted); margin-top:2px;}
+  .nurse-card .ncerts{display:flex; gap:5px; margin-top:6px; flex-wrap:wrap;}
+  .ncert{font-size:9px; font-weight:600; padding:2px 7px; border-radius:999px; background:var(--cloud); color:var(--steel);}
+  .btn-sel{font-family:var(--sans); border:1px solid var(--navy); background:var(--navy); color:#fff; font-weight:600; font-size:11px; padding:8px 13px; border-radius:9px; cursor:pointer; flex:0 0 auto;}
+  .btn-sel.done{background:var(--mint); border-color:var(--mint); color:var(--navy); pointer-events:none;}
+  .apanel{display:none;} .apanel.show{display:block; animation:fade .28s ease;}
+  .atab{flex:1; background:none; border:none; cursor:pointer; padding:8px 4px; display:flex; flex-direction:column; align-items:center; gap:6px; font-family:var(--sans); font-size:10px; font-weight:600; color:var(--muted);}
+  .atab svg{width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.7;}
+  .atab.active{color:var(--navy);} .atab.active svg{stroke:var(--navy);}
+</style>
+</head>
+<body>
+
+  <div class="caption">
+    <span class="badge">NextGen Clinical Insights · Prototipo</span>
+    <h1>TAKECARE</h1>
+    <p>App para personal sanitario y para NextGen. Registro con verificación SMS, subida de certificados e idioma ES/EN/FR.</p>
+  </div>
+
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="statusbar"><span>9:41</span><span class="batt"></span></div>
+
+      <!-- ════ ROLE PICK ════ -->
+      <div class="rolepick" id="rolepick">
+        <div class="rp-logo">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <line x1="34" y1="30" x2="62" y2="30" stroke="#5A7490" stroke-width="5" stroke-linecap="round"/>
+            <line x1="34" y1="30" x2="20" y2="58" stroke="#5A7490" stroke-width="5" stroke-linecap="round"/>
+            <line x1="20" y1="58" x2="34" y2="80" stroke="#5A7490" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="34" cy="30" r="9" fill="#5A7490"/><circle cx="62" cy="30" r="6.5" fill="#5A7490" opacity=".6"/>
+            <circle cx="20" cy="58" r="6.5" fill="#5A7490" opacity=".6"/><circle cx="34" cy="80" r="11" fill="#5A7490"/>
+            <circle cx="34" cy="80" r="5" fill="#7EC8A0"/></svg>
+          <span>TAKECARE</span>
+        </div>
+        <div class="rp-sub">¿Cómo vas a entrar?</div>
+        <div class="role-card" onclick="chooseNurse()">
+          <div class="rc-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></div>
+          <div class="rc-tx"><h3>Personal sanitario</h3><p>Regístrate, fórmate y accede a las ofertas.</p></div>
+        </div>
+        <div class="role-card dark" onclick="chooseAdmin()">
+          <div class="rc-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+          <div class="rc-tx"><h3>Equipo NextGen</h3><p>Publica vacantes y gestiona la base de datos.</p></div>
+        </div>
+      </div>
+
+      <!-- ════ ONBOARDING ════ -->
+      <div class="onboarding" id="onboarding">
+        <button class="lang-btn" id="langBtn" onclick="cycleLang()">EN</button>
+        <div class="ob-bar hide" id="ob-bar">
+          <div class="ob-seg" data-s="1"></div><div class="ob-seg" data-s="2"></div><div class="ob-seg" data-s="3"></div>
+          <div class="ob-seg" data-s="4"></div><div class="ob-seg" data-s="5"></div><div class="ob-seg" data-s="6"></div>
+        </div>
+        <div class="ob-scroll" id="ob-scroll">
+
+          <!-- WELCOME -->
+          <div class="ob-step show" id="ob-welcome">
+            <div class="wel">
+              <div class="logo-big">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <line x1="34" y1="30" x2="62" y2="30" stroke="#5A7490" stroke-width="5" stroke-linecap="round"/>
+                  <line x1="34" y1="30" x2="20" y2="58" stroke="#5A7490" stroke-width="5" stroke-linecap="round"/>
+                  <line x1="20" y1="58" x2="34" y2="80" stroke="#5A7490" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="34" cy="30" r="9" fill="#5A7490"/><circle cx="62" cy="30" r="6.5" fill="#5A7490" opacity=".6"/>
+                  <circle cx="20" cy="58" r="6.5" fill="#5A7490" opacity=".6"/><circle cx="34" cy="80" r="11" fill="#5A7490"/>
+                  <circle cx="34" cy="80" r="5" fill="#7EC8A0"/>
+                </svg><span>TAKECARE</span>
+              </div>
+              <h2 data-i18n-html="wel.h2">Tu carrera de research,<br>en una sola app.</h2>
+              <p data-i18n="wel.p">Crea tu perfil, fórmate con NextGen Academy y accede a ensayos que encajan contigo.</p>
+              <div class="tagline">“Precision in care. Excellence in execution.”</div>
+            </div>
+          </div>
+
+          <!-- 1 · DATOS -->
+          <div class="ob-step" id="ob-1">
+            <div class="ob-kicker" data-i18n="s1.k">Paso 1 de 6 · Tus datos</div>
+            <div class="ob-head" data-i18n="s1.h">Empecemos por ti</div>
+            <div class="ob-sub" data-i18n="s1.s">Estos datos crean tu cuenta. Podrás editarlos cuando quieras.</div>
+            <div class="field"><label data-i18n="f.name">Nombre y apellidos</label><input id="in-name" type="text" placeholder="Laura Méndez"></div>
+            <div class="field"><label data-i18n="f.email">Email profesional</label><input type="email" placeholder="laura@email.com"></div>
+            <div class="field"><label data-i18n="f.phone">Teléfono</label><input id="in-phone" type="tel" placeholder="+34 600 00 00 00"></div>
+          </div>
+
+          <!-- 2 · SMS -->
+          <div class="ob-step" id="ob-2">
+            <div class="ob-kicker" data-i18n="s2.k">Paso 2 de 6 · Verificación</div>
+            <div class="ob-head" data-i18n="s2.h">Verifica tu móvil</div>
+            <div class="ob-sub" data-i18n="s2.s">Hemos enviado un código de 4 dígitos a tu teléfono.</div>
+            <div class="sms-phone" id="sms-phone">+34 600 00 00 00</div>
+            <div class="sms-row">
+              <input class="sms-box" maxlength="1" inputmode="numeric" oninput="smsAdvance(this,0)">
+              <input class="sms-box" maxlength="1" inputmode="numeric" oninput="smsAdvance(this,1)">
+              <input class="sms-box" maxlength="1" inputmode="numeric" oninput="smsAdvance(this,2)">
+              <input class="sms-box" maxlength="1" inputmode="numeric" oninput="smsAdvance(this,3)">
+            </div>
+            <div class="sms-resend" data-i18n="sms.resend" onclick="toast(t('sms.resent'))">Reenviar código</div>
+          </div>
+
+          <!-- 3 · PERFIL -->
+          <div class="ob-step" id="ob-3">
+            <div class="ob-kicker" data-i18n="s3.k">Paso 3 de 6 · Perfil profesional</div>
+            <div class="ob-head" data-i18n="s3.h">¿Cuál es tu rol?</div>
+            <div class="opt-grid" id="role-grid" data-select="single">
+              <div class="opt sel" onclick="toggleOpt(this)">CRN</div>
+              <div class="opt" onclick="toggleOpt(this)">Study Coordinator</div>
+              <div class="opt" onclick="toggleOpt(this)">Home Nurse</div>
+            </div>
+            <div class="grp-label" data-i18n="g.areas">Áreas terapéuticas</div>
+            <div class="opt-grid" id="area-grid" data-select="multi">
+              <div class="opt sel" data-i18n="a.onco" onclick="toggleOpt(this)">Oncología</div>
+              <div class="opt" data-i18n="a.cardio" onclick="toggleOpt(this)">Cardiología</div>
+              <div class="opt" data-i18n="a.neuro" onclick="toggleOpt(this)">Neurología</div>
+              <div class="opt" data-i18n="a.derma" onclick="toggleOpt(this)">Dermatología</div>
+              <div class="opt" data-i18n="a.ped" onclick="toggleOpt(this)">Pediatría</div>
+            </div>
+            <div class="grp-label" data-i18n="g.exp">Experiencia en investigación</div>
+            <div class="opt-grid" data-select="single">
+              <div class="opt" data-i18n="e.1" onclick="toggleOpt(this)">&lt; 1 año</div>
+              <div class="opt sel" data-i18n="e.2" onclick="toggleOpt(this)">1–3 años</div>
+              <div class="opt" data-i18n="e.3" onclick="toggleOpt(this)">3–5 años</div>
+              <div class="opt" data-i18n="e.4" onclick="toggleOpt(this)">+5 años</div>
+            </div>
+          </div>
+
+          <!-- 4 · CERTIFICACIONES -->
+          <div class="ob-step" id="ob-4">
+            <div class="ob-kicker" data-i18n="s4.k">Paso 4 de 6 · Certificaciones</div>
+            <div class="ob-head" data-i18n="s4.h">¿Qué tienes ya?</div>
+            <div class="ob-sub" data-i18n="s4.s">Lo que te falte podrás conseguirlo financiado en NextGen Academy.</div>
+            <div style="margin-top:18px;">
+              <div class="switch-row"><div class="sw-txt"><div class="t">GCP · ICH E6 (R3)</div><div class="s" data-i18n="c.gcp">Buenas prácticas clínicas</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="switch-row"><div class="sw-txt"><div class="t">IATA</div><div class="s" data-i18n="c.iata">Transporte de muestras</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+              <div class="switch-row"><div class="sw-txt"><div class="t">eCRF · Medidata Rave</div><div class="s" data-i18n="c.rave">Entrada de datos y queries</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="switch-row"><div class="sw-txt"><div class="t">eCRF · REDCap</div><div class="s" data-i18n="c.redcap">Captura electrónica de datos</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+            </div>
+            <div class="dropzone" onclick="addCert()">
+              <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
+              <div class="t" data-i18n="up.t">Sube tus certificados (PDF)</div>
+              <div class="s" data-i18n="up.s">Toca para añadir archivos</div>
+            </div>
+            <div id="cert-files"></div>
+          </div>
+
+          <!-- 5 · DISPONIBILIDAD -->
+          <div class="ob-step" id="ob-5">
+            <div class="ob-kicker" data-i18n="s5.k">Paso 5 de 6 · Disponibilidad</div>
+            <div class="ob-head" data-i18n="s5.h">¿Cómo quieres trabajar?</div>
+            <div class="grp-label" data-i18n="g.mode">Modalidad</div>
+            <div class="opt-grid" data-select="multi">
+              <div class="opt sel" data-i18n="m.site" onclick="toggleOpt(this)">Presencial</div>
+              <div class="opt sel" data-i18n="m.dct" onclick="toggleOpt(this)">DCT / domicilio</div>
+              <div class="opt" data-i18n="m.remote" onclick="toggleOpt(this)">Remoto</div>
+            </div>
+            <div class="grp-label" data-i18n="g.zone">Zona principal</div>
+            <div class="opt-grid" id="region-grid" data-select="single">
+              <div class="opt sel" onclick="toggleOpt(this)">Madrid</div>
+              <div class="opt" onclick="toggleOpt(this)">Barcelona</div>
+              <div class="opt" onclick="toggleOpt(this)">Valencia</div>
+              <div class="opt" data-i18n="z.other" onclick="toggleOpt(this)">Otra</div>
+            </div>
+            <div class="grp-label" data-i18n="g.shift">Jornada</div>
+            <div class="opt-grid" data-select="single">
+              <div class="opt sel" data-i18n="j.single" onclick="toggleOpt(this)">Turnos sueltos</div>
+              <div class="opt" data-i18n="j.long" onclick="toggleOpt(this)">Proyecto largo</div>
+              <div class="opt" onclick="toggleOpt(this)">Full-time</div>
+            </div>
+          </div>
+
+          <!-- 6 · PAGO -->
+          <div class="ob-step" id="ob-6">
+            <div class="ob-kicker" data-i18n="s6.k">Paso 6 de 6 · Activa tu cuenta</div>
+            <div class="ob-head" data-i18n="s6.h">Un único paso para empezar</div>
+            <div class="ob-sub" data-i18n="s6.s">El registro tiene un coste de 20€ que se te reembolsa íntegramente al completar tu primer turno.</div>
+            <div class="pay-card">
+              <div class="pay-amt"><div class="n">20 €</div><div class="r" data-i18n="pay.refund">Reembolsable al primer turno</div></div>
+              <div class="pay-rows">
+                <div class="pay-li"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span><div data-i18n="pay.l1">Verificación de tu perfil y titulación por el equipo de NextGen.</div></div>
+                <div class="pay-li"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span><div data-i18n="pay.l2">Acceso a ofertas reales en hospitales, promotores y CROs.</div></div>
+                <div class="pay-li"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span><div data-i18n="pay.l3">Formación financiada en NextGen Academy.</div></div>
+              </div>
+            </div>
+            <div class="field"><label data-i18n="f.card">Tarjeta</label><input type="text" placeholder="0000 0000 0000 0000" inputmode="numeric"></div>
+          </div>
+
+          <!-- DONE -->
+          <div class="ob-step" id="ob-done">
+            <div class="ob-done">
+              <div class="ob-check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>
+              <div class="ob-head" id="done-head" style="font-size:25px;">¡Bienvenida, Laura!</div>
+              <div class="ob-sub" id="done-sub" style="max-width:280px; margin-left:auto; margin-right:auto;">Tu perfil está en verificación. En cuanto NextGen lo valide, empezarás a recibir ofertas compatibles. Mientras, ya puedes explorar la app.</div>
+            </div>
+          </div>
+
+        </div>
+        <div class="ob-foot" id="ob-foot"><button class="btn-fill-ob" id="ob-next" onclick="obNext()">Crear cuenta</button></div>
+        <span class="skip" id="ob-skip" onclick="skipOnboarding()">Ya tengo cuenta · entrar</span>
+      </div>
+
+      <!-- ════ APP ════ -->
+      <div class="view" id="app-view" style="display:none;">
+        <section class="panel show" id="ofertas">
+          <div class="app-head">
+            <div class="logo"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <line x1="34" y1="30" x2="62" y2="30" stroke="#5A7490" stroke-width="5" stroke-linecap="round"/>
+              <line x1="34" y1="30" x2="20" y2="58" stroke="#5A7490" stroke-width="5" stroke-linecap="round"/>
+              <line x1="20" y1="58" x2="34" y2="80" stroke="#5A7490" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="34" cy="30" r="9" fill="#5A7490"/><circle cx="62" cy="30" r="6.5" fill="#5A7490" opacity=".6"/>
+              <circle cx="20" cy="58" r="6.5" fill="#5A7490" opacity=".6"/><circle cx="34" cy="80" r="11" fill="#5A7490"/>
+              <circle cx="34" cy="80" r="5" fill="#7EC8A0"/></svg><span class="word">TAKECARE</span></div>
+            <div class="avatar" id="hdr-av">LM</div>
+          </div>
+          <div class="greet" id="greet"></div>
+          <div class="sec-label" data-i18n="lbl.reco">Recomendado para ti</div>
+          <div class="card feat" onclick="openOffer('onco')">
+            <div class="card-row"><div class="card-title">Oncología · Ensayo Fase II</div><div class="card-pay">32 €/h</div></div>
+            <div class="chips"><span class="chip key">CRN</span><span class="chip">Presencial</span><span class="chip">3 meses</span></div>
+            <div class="card-meta"><span>H. Gregorio Marañón · Madrid</span><span>·</span><span>Inicio 12 jun</span></div>
+            <div class="card-foot"><span id="state-onco" class="card-meta">Promotor verificado</span><span class="open-x" data-i18n="lbl.see">Ver oferta ›</span></div>
+          </div>
+          <div class="sec-label" data-i18n="lbl.more">Más ofertas</div>
+          <div class="card" onclick="openOffer('neuro')">
+            <div class="card-row"><div class="card-title">Neurología · Visitas domiciliarias</div><div class="card-pay">28 €/h</div></div>
+            <div class="chips"><span class="chip key">Home Nurse</span><span class="chip">DCT</span><span class="chip">Valencia</span></div>
+            <div class="card-meta"><span>Promotor: Roche</span><span>·</span><span>6 semanas</span></div>
+            <div class="card-foot"><span id="state-neuro" class="card-meta">Match 94 %</span><span class="open-x" data-i18n="lbl.see">Ver oferta ›</span></div>
+          </div>
+          <div class="card" onclick="openOffer('cardio')">
+            <div class="card-row"><div class="card-title">Cardiología · Study Coordinator</div><div class="card-pay">34 €/h</div></div>
+            <div class="chips"><span class="chip key">SC</span><span class="chip">Presencial</span><span class="chip">12 meses</span></div>
+            <div class="card-meta"><span>H. Clínic · Barcelona</span><span>·</span><span>Inicio inmediato</span></div>
+            <div class="card-foot"><span id="state-cardio" class="card-meta">Match 91 %</span><span class="open-x" data-i18n="lbl.see">Ver oferta ›</span></div>
+          </div>
+          <div class="pad-bottom"></div>
+        </section>
+
+        <section class="panel" id="detalle">
+          <div class="det-top"><button class="back" onclick="backToOfertas()"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><span class="lab" data-i18n="det.title">Detalle de la oferta</span></div>
+          <div class="det-hero"><h2 id="d-title">—</h2><div class="det-pay"><b id="d-pay">—</b></div></div>
+          <div class="det-grid">
+            <div class="det-cell"><div class="k" data-i18n="det.role">Perfil</div><div class="v" id="d-role">—</div></div>
+            <div class="det-cell"><div class="k" data-i18n="det.mode">Modalidad</div><div class="v" id="d-mode">—</div></div>
+            <div class="det-cell"><div class="k" data-i18n="det.dur">Duración</div><div class="v" id="d-dur">—</div></div>
+            <div class="det-cell"><div class="k" data-i18n="det.start">Inicio</div><div class="v" id="d-start">—</div></div>
+          </div>
+          <div class="det-desc" id="d-desc">—</div>
+          <div class="train-box" id="d-trainbox">
+            <div class="train-head"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C3144" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 2 3 6 3s6-2 6-3v-5"/></svg><span class="tt" data-i18n="det.trainreq">Formación requerida para este ensayo</span><span class="lock" id="d-locklabel"></span></div>
+            <div id="d-trainlist"></div>
+          </div>
+          <div class="det-apply"><button class="btn-apply" id="d-applybtn" onclick="applyPlaza()">Solicitar plaza</button></div>
+        </section>
+
+        <section class="panel" id="agenda">
+          <div class="sec-label" data-i18n="lbl.agenda" style="padding-top:24px;">Tu agenda · Junio</div>
+          <div class="ag-item"><div class="ag-date"><div class="d">12</div><div class="m">Jun</div></div><div class="ag-body"><div class="t">Oncología · Fase II</div><div class="s">H. Gregorio Marañón · 08:00–15:00</div><span class="ag-tag on" data-i18n="ag.conf">Confirmado</span></div></div>
+          <div class="ag-item"><div class="ag-date"><div class="d">14</div><div class="m">Jun</div></div><div class="ag-body"><div class="t">Neurología · domicilio</div><div class="s">DCT · Valencia · 10:00–13:00</div><span class="ag-tag pend" data-i18n="ag.pend">Pendiente de confirmar</span></div></div>
+          <div class="ag-item"><div class="ag-date"><div class="d">18</div><div class="m">Jun</div></div><div class="ag-body"><div class="t">Webinar · GCP ICH E6 R3</div><div class="s">NextGen Academy · online · 17:00</div><span class="ag-tag on" data-i18n="ag.ins">Inscrita</span></div></div>
+          <div class="pad-bottom"></div>
+        </section>
+
+        <section class="panel" id="academy">
+          <div class="sec-label" data-i18n="lbl.academy" style="padding-top:24px;">NextGen Academy</div>
+          <div class="trial-banner locked" id="trial-banner">
+            <div class="tb-in" id="tb-locked"><div class="tb-lock-ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div class="tb-lock-txt"><div class="t" data-i18n="ac.lockt">Formación del ensayo bloqueada</div><div class="s" data-i18n="ac.locks">Solicita y consigue una plaza para desbloquear los cursos específicos de tu estudio.</div></div></div>
+          </div>
+          <div id="trial-courses"></div>
+          <div class="sec-label" data-i18n="lbl.general">Tu formación general</div>
+          <div class="course"><div class="course-top"><div><div class="course-name">GCP — ICH E6 (R3)</div><div class="course-sub" data-i18n="c.gcp">Buenas prácticas clínicas</div></div><span class="badge-cert done" data-i18n="ac.certified">Certificada</span></div><div class="bar"><i style="width:100%"></i></div><div class="course-foot"><span class="course-pct" data-i18n="ac.completed">Completado</span><button class="course-btn" data-i18n="ac.viewcert">Ver certificado</button></div></div>
+          <div class="course"><div class="course-top"><div><div class="course-name">IATA</div><div class="course-sub" data-i18n="c.iata">Transporte de muestras</div></div><span class="badge-cert" data-i18n="ac.inprog">En curso</span></div><div class="bar"><i style="width:60%"></i></div><div class="course-foot"><span class="course-pct">60 %</span><button class="course-btn" data-i18n="ac.continue">Continuar</button></div></div>
+          <div class="pad-bottom"></div>
+        </section>
+
+        <section class="panel" id="perfil">
+          <div class="prof-head"><div class="prof-av" id="prof-av">LM</div><div class="prof-name" id="prof-name">Laura Méndez</div><div class="prof-role" id="prof-role">Clinical Research Nurse · Madrid</div></div>
+          <div class="ring-wrap"><div class="stat-b"><div class="n">94%</div><div class="l" data-i18n="pr.profile">Perfil</div></div><div class="stat-b"><div class="n">3</div><div class="l" data-i18n="pr.trials">Ensayos</div></div><div class="stat-b"><div class="n">2</div><div class="l" data-i18n="pr.certs">Certif.</div></div></div>
+          <div class="sec-label" data-i18n="pr.section" style="padding-bottom:6px;">Certificaciones y datos</div>
+          <div class="prof-list">
+            <div class="prof-li"><span class="k">GCP · ICH E6 (R3)</span><span class="v" data-i18n="pr.valid">Vigente</span></div>
+            <div class="prof-li"><span class="k">IATA</span><span class="v" data-i18n="pr.inprog" style="color:var(--muted);font-weight:500;">En curso · 60%</span></div>
+            <div class="prof-li"><span class="k" data-i18n="pr.area">Área terapéutica</span><span class="v" id="prof-area">Oncología</span></div>
+            <div class="prof-li"><span class="k" data-i18n="pr.platforms">Plataformas eCRF</span><span class="v">Rave · REDCap</span></div>
+            <div class="prof-li"><span class="k" data-i18n="pr.avail">Disponibilidad</span><span class="v" id="prof-avail">Presencial + DCT</span></div>
+          </div>
+          <div class="sec-label" data-i18n="pr.lang" style="padding-bottom:4px;">Idioma</div>
+          <div class="lang-pick">
+            <button data-l="es" onclick="setLang('es')">Español</button>
+            <button data-l="en" onclick="setLang('en')">English</button>
+            <button data-l="fr" onclick="setLang('fr')">Français</button>
+          </div>
+          <div style="text-align:center; padding:20px 0 6px;"><span class="switch-view" onclick="showRolepick()">Cambiar vista (demo)</span></div>
+          <div class="pad-bottom"></div>
+        </section>
+      </div>
+
+      <div class="toast" id="toast"></div>
+      <nav class="tabbar" id="tabbar" style="display:none;">
+        <button class="tab active" data-tab="ofertas" onclick="go('ofertas',this)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="tab.offers">Ofertas</span></button>
+        <button class="tab" data-tab="agenda" onclick="go('agenda',this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span data-i18n="tab.agenda">Agenda</span></button>
+        <button class="tab" data-tab="academy" onclick="go('academy',this)"><span class="dot" id="academy-dot"></span><svg viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 2 3 6 3s6-2 6-3v-5"/></svg><span data-i18n="tab.academy">Academy</span></button>
+        <button class="tab" data-tab="perfil" onclick="go('perfil',this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg><span data-i18n="tab.profile">Perfil</span></button>
+      </nav>
+
+      <!-- ════ ADMIN (Equipo NextGen) ════ -->
+      <div class="view" id="admin-view" style="display:none;">
+
+        <!-- INICIO -->
+        <section class="apanel show" id="adm-inicio">
+          <div class="adm-head">
+            <div class="logo"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <line x1="34" y1="30" x2="62" y2="30" stroke="#5A7490" stroke-width="5" stroke-linecap="round"/>
+              <line x1="34" y1="30" x2="20" y2="58" stroke="#5A7490" stroke-width="5" stroke-linecap="round"/>
+              <line x1="20" y1="58" x2="34" y2="80" stroke="#5A7490" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="34" cy="30" r="9" fill="#5A7490"/><circle cx="62" cy="30" r="6.5" fill="#5A7490" opacity=".6"/>
+              <circle cx="20" cy="58" r="6.5" fill="#5A7490" opacity=".6"/><circle cx="34" cy="80" r="11" fill="#5A7490"/>
+              <circle cx="34" cy="80" r="5" fill="#7EC8A0"/></svg><span class="word">TAKECARE</span><span class="adm-badge">Admin</span></div>
+            <span class="switch-view" onclick="showRolepick()">Cambiar vista</span>
+          </div>
+          <div class="greet">Hola, <b>equipo NextGen.</b> Tenéis <b>14 candidaturas</b> por revisar.</div>
+          <div class="sec-label">Resumen</div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="n">128</div><div class="l">Enfermeras en la base de datos</div></div>
+            <div class="kpi"><div class="n">6</div><div class="l">Vacantes activas</div></div>
+            <div class="kpi"><div class="n">14</div><div class="l">Candidaturas pendientes</div></div>
+            <div class="kpi"><div class="n">9</div><div class="l">Despliegues en curso</div></div>
+          </div>
+          <div class="sec-label">Actividad reciente</div>
+          <div class="act-li"><span class="ad"></span><div><div class="at">Nueva candidatura · Oncología Fase II</div><div class="as">Laura Méndez (CRN) · hace 10 min</div></div></div>
+          <div class="act-li"><span class="ad"></span><div><div class="at">H. Clínic — nueva vacante por mail</div><div class="as">Cardiología · pendiente de publicar</div></div></div>
+          <div class="act-li"><span class="ad"></span><div><div class="at">Certificación completada · IATA</div><div class="as">Marta Ruiz (Home Nurse)</div></div></div>
+          <div class="pad-bottom"></div>
+        </section>
+
+        <!-- VACANTES -->
+        <section class="apanel" id="adm-vacantes">
+          <div class="sec-label" style="padding-top:24px;">Vacantes publicadas</div>
+          <button class="pub-btn" onclick="openPublicar()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Publicar vacante</button>
+          <div style="height:14px;"></div>
+          <div id="vac-list">
+            <div class="vac-card" onclick="openCandidatas('Oncología · Fase II')">
+              <div class="vac-top"><div class="vac-title">Oncología · Ensayo Fase II</div><div class="vac-pay">32 €/h</div></div>
+              <div class="vac-meta">H. Gregorio Marañón · Madrid · CRN · 3 meses</div>
+              <div class="vac-foot"><span class="status-pill active">Activa</span><span class="vac-cands">4 candidatas ›</span></div>
+            </div>
+            <div class="vac-card" onclick="openCandidatas('Neurología · DCT')">
+              <div class="vac-top"><div class="vac-title">Neurología · Visitas domiciliarias</div><div class="vac-pay">28 €/h</div></div>
+              <div class="vac-meta">Promotor: Roche · Valencia · Home Nurse · 6 semanas</div>
+              <div class="vac-foot"><span class="status-pill active">Activa</span><span class="vac-cands">7 candidatas ›</span></div>
+            </div>
+            <div class="vac-card" onclick="openCandidatas('Cardiología · Coordinación')">
+              <div class="vac-top"><div class="vac-title">Cardiología · Study Coordinator</div><div class="vac-pay">34 €/h</div></div>
+              <div class="vac-meta">H. Clínic · Barcelona · SC · 12 meses</div>
+              <div class="vac-foot"><span class="status-pill active">Activa</span><span class="vac-cands">3 candidatas ›</span></div>
+            </div>
+          </div>
+          <div class="pad-bottom"></div>
+        </section>
+
+        <!-- PUBLICAR (form) -->
+        <section class="apanel" id="adm-publicar">
+          <div class="det-top"><button class="back" onclick="adminGo('adm-vacantes', atab('vacantes'))"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><span class="lab">Nueva vacante</span></div>
+          <div style="padding:8px 24px 0;">
+            <div class="field"><label>Área / título</label><input id="v-title" type="text" placeholder="p. ej. Oncología · Fase II"></div>
+            <div class="field"><label>Hospital o promotor</label><input id="v-site" type="text" placeholder="p. ej. H. Gregorio Marañón"></div>
+            <div class="grp-label" style="margin-top:18px;">Perfil</div>
+            <div class="opt-grid" id="v-role" data-select="single">
+              <div class="opt sel" onclick="toggleOpt(this)">CRN</div>
+              <div class="opt" onclick="toggleOpt(this)">Study Coordinator</div>
+              <div class="opt" onclick="toggleOpt(this)">Home Nurse</div>
+            </div>
+            <div class="grp-label">Modalidad</div>
+            <div class="opt-grid" id="v-mode" data-select="single">
+              <div class="opt sel" onclick="toggleOpt(this)">Presencial</div>
+              <div class="opt" onclick="toggleOpt(this)">DCT / domicilio</div>
+              <div class="opt" onclick="toggleOpt(this)">Remoto</div>
+            </div>
+            <div class="row" style="display:flex; gap:12px;">
+              <div class="field" style="flex:1;"><label>Tarifa €/h</label><input id="v-pay" type="text" placeholder="32" inputmode="numeric"></div>
+              <div class="field" style="flex:1;"><label>Duración</label><input id="v-dur" type="text" placeholder="3 meses"></div>
+            </div>
+          </div>
+          <div class="det-apply"><button class="btn-apply" onclick="publishVacancy()">Publicar en el pool</button></div>
+        </section>
+
+        <!-- CANDIDATAS -->
+        <section class="apanel" id="adm-candidatas">
+          <div class="det-top"><button class="back" onclick="adminGo('adm-vacantes', atab('vacantes'))"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><span class="lab">Candidatas</span></div>
+          <div class="det-hero" style="padding:10px 24px 0;"><h2 id="cand-title" style="font-family:var(--serif); font-weight:600; font-size:21px; color:var(--navy);">—</h2></div>
+          <div class="sec-label">Selecciona a una candidata</div>
+          <div id="cand-list"></div>
+          <div class="pad-bottom"></div>
+        </section>
+
+        <!-- ENFERMERAS (BBDD) -->
+        <section class="apanel" id="adm-enfermeras">
+          <div class="sec-label" style="padding-top:24px;">Base de datos · 128 enfermeras</div>
+          <div class="search"><input type="text" placeholder="Buscar por nombre, rol o área…"></div>
+          <div id="nurse-list"></div>
+          <div class="pad-bottom"></div>
+        </section>
+
+      </div>
+
+      <nav class="tabbar" id="admin-tabbar" style="display:none;">
+        <button class="atab active" data-atab="inicio" onclick="adminGo('adm-inicio',this)"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Inicio</button>
+        <button class="atab" data-atab="vacantes" onclick="adminGo('adm-vacantes',this)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Vacantes</button>
+        <button class="atab" data-atab="enfermeras" onclick="adminGo('adm-enfermeras',this)"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M16 4a3.5 3.5 0 0 1 0 7M21 20v-1a5 5 0 0 0-3-4.6"/></svg>Enfermeras</button>
+      </nav>
+
+    </div>
+  </div>
+
+<script>
+  /* ───────── i18n ───────── */
+  const T = {
+    'wel.h2':{es:'Tu carrera de research,<br>en una sola app.',en:'Your research career,<br>in a single app.',fr:'Votre carrière de recherche,<br>dans une seule app.'},
+    'wel.p':{es:'Crea tu perfil, fórmate con NextGen Academy y accede a ensayos que encajan contigo.',en:'Create your profile, train with NextGen Academy and access trials that fit you.',fr:'Créez votre profil, formez-vous avec NextGen Academy et accédez aux essais qui vous correspondent.'},
+    's1.k':{es:'Paso 1 de 6 · Tus datos',en:'Step 1 of 6 · Your details',fr:'Étape 1 sur 6 · Vos données'},
+    's1.h':{es:'Empecemos por ti',en:"Let's start with you",fr:'Commençons par vous'},
+    's1.s':{es:'Estos datos crean tu cuenta. Podrás editarlos cuando quieras.',en:'These details create your account. You can edit them anytime.',fr:'Ces données créent votre compte. Vous pourrez les modifier à tout moment.'},
+    'f.name':{es:'Nombre y apellidos',en:'Full name',fr:'Nom et prénom'},
+    'f.email':{es:'Email profesional',en:'Work email',fr:'Email professionnel'},
+    'f.phone':{es:'Teléfono',en:'Phone',fr:'Téléphone'},
+    's2.k':{es:'Paso 2 de 6 · Verificación',en:'Step 2 of 6 · Verification',fr:'Étape 2 sur 6 · Vérification'},
+    's2.h':{es:'Verifica tu móvil',en:'Verify your phone',fr:'Vérifiez votre mobile'},
+    's2.s':{es:'Hemos enviado un código de 4 dígitos a tu teléfono.',en:"We've sent a 4-digit code to your phone.",fr:'Nous avons envoyé un code à 4 chiffres à votre téléphone.'},
+    'sms.resend':{es:'Reenviar código',en:'Resend code',fr:'Renvoyer le code'},
+    'sms.resent':{es:'Código reenviado',en:'Code resent',fr:'Code renvoyé'},
+    's3.k':{es:'Paso 3 de 6 · Perfil profesional',en:'Step 3 of 6 · Professional profile',fr:'Étape 3 sur 6 · Profil professionnel'},
+    's3.h':{es:'¿Cuál es tu rol?',en:"What's your role?",fr:'Quel est votre rôle ?'},
+    'g.areas':{es:'Áreas terapéuticas',en:'Therapeutic areas',fr:'Aires thérapeutiques'},
+    'g.exp':{es:'Experiencia en investigación',en:'Research experience',fr:'Expérience en recherche'},
+    'a.onco':{es:'Oncología',en:'Oncology',fr:'Oncologie'},'a.cardio':{es:'Cardiología',en:'Cardiology',fr:'Cardiologie'},
+    'a.neuro':{es:'Neurología',en:'Neurology',fr:'Neurologie'},'a.derma':{es:'Dermatología',en:'Dermatology',fr:'Dermatologie'},'a.ped':{es:'Pediatría',en:'Pediatrics',fr:'Pédiatrie'},
+    'e.1':{es:'< 1 año',en:'< 1 year',fr:'< 1 an'},'e.2':{es:'1–3 años',en:'1–3 years',fr:'1–3 ans'},'e.3':{es:'3–5 años',en:'3–5 years',fr:'3–5 ans'},'e.4':{es:'+5 años',en:'+5 years',fr:'+5 ans'},
+    's4.k':{es:'Paso 4 de 6 · Certificaciones',en:'Step 4 of 6 · Certifications',fr:'Étape 4 sur 6 · Certifications'},
+    's4.h':{es:'¿Qué tienes ya?',en:'What do you already have?',fr:'Qu’avez-vous déjà ?'},
+    's4.s':{es:'Lo que te falte podrás conseguirlo financiado en NextGen Academy.',en:'Anything missing can be obtained, fully funded, at NextGen Academy.',fr:'Ce qu’il vous manque, vous pourrez l’obtenir, financé, chez NextGen Academy.'},
+    'c.gcp':{es:'Buenas prácticas clínicas',en:'Good Clinical Practice',fr:'Bonnes pratiques cliniques'},
+    'c.iata':{es:'Transporte de muestras',en:'Sample transport',fr:'Transport d’échantillons'},
+    'c.rave':{es:'Entrada de datos y queries',en:'Data entry and queries',fr:'Saisie de données et queries'},
+    'c.redcap':{es:'Captura electrónica de datos',en:'Electronic data capture',fr:'Saisie électronique de données'},
+    'up.t':{es:'Sube tus certificados (PDF)',en:'Upload your certificates (PDF)',fr:'Téléchargez vos certificats (PDF)'},
+    'up.s':{es:'Toca para añadir archivos',en:'Tap to add files',fr:'Touchez pour ajouter des fichiers'},
+    's5.k':{es:'Paso 5 de 6 · Disponibilidad',en:'Step 5 of 6 · Availability',fr:'Étape 5 sur 6 · Disponibilité'},
+    's5.h':{es:'¿Cómo quieres trabajar?',en:'How do you want to work?',fr:'Comment voulez-vous travailler ?'},
+    'g.mode':{es:'Modalidad',en:'Format',fr:'Format'},'g.zone':{es:'Zona principal',en:'Main area',fr:'Zone principale'},'g.shift':{es:'Jornada',en:'Schedule',fr:'Horaires'},
+    'm.site':{es:'Presencial',en:'On-site',fr:'Présentiel'},'m.dct':{es:'DCT / domicilio',en:'DCT / home',fr:'DCT / domicile'},'m.remote':{es:'Remoto',en:'Remote',fr:'À distance'},
+    'z.other':{es:'Otra',en:'Other',fr:'Autre'},
+    'j.single':{es:'Turnos sueltos',en:'Single shifts',fr:'Missions ponctuelles'},'j.long':{es:'Proyecto largo',en:'Long project',fr:'Projet long'},
+    's6.k':{es:'Paso 6 de 6 · Activa tu cuenta',en:'Step 6 of 6 · Activate your account',fr:'Étape 6 sur 6 · Activez votre compte'},
+    's6.h':{es:'Un único paso para empezar',en:'One last step to get started',fr:'Une seule étape pour commencer'},
+    's6.s':{es:'El registro tiene un coste de 20€ que se te reembolsa íntegramente al completar tu primer turno.',en:'Registration costs €20, fully refunded once you complete your first shift.',fr:'L’inscription coûte 20€, intégralement remboursés une fois votre premier service complété.'},
+    'pay.refund':{es:'Reembolsable al primer turno',en:'Refunded after your first shift',fr:'Remboursé après votre premier service'},
+    'pay.l1':{es:'Verificación de tu perfil y titulación por el equipo de NextGen.',en:'Verification of your profile and credentials by the NextGen team.',fr:'Vérification de votre profil et de vos diplômes par l’équipe NextGen.'},
+    'pay.l2':{es:'Acceso a ofertas reales en hospitales, promotores y CROs.',en:'Access to real offers from hospitals, sponsors and CROs.',fr:'Accès à de vraies offres d’hôpitaux, promoteurs et CRO.'},
+    'pay.l3':{es:'Formación financiada en NextGen Academy.',en:'Funded training at NextGen Academy.',fr:'Formation financée chez NextGen Academy.'},
+    'f.card':{es:'Tarjeta',en:'Card',fr:'Carte'},
+    'lbl.reco':{es:'Recomendado para ti',en:'Recommended for you',fr:'Recommandé pour vous'},
+    'lbl.more':{es:'Más ofertas',en:'More offers',fr:'Plus d’offres'},
+    'lbl.see':{es:'Ver oferta ›',en:'View offer ›',fr:'Voir l’offre ›'},
+    'lbl.agenda':{es:'Tu agenda · Junio',en:'Your schedule · June',fr:'Votre agenda · Juin'},
+    'lbl.academy':{es:'NextGen Academy',en:'NextGen Academy',fr:'NextGen Academy'},
+    'lbl.general':{es:'Tu formación general',en:'Your general training',fr:'Votre formation générale'},
+    'tab.offers':{es:'Ofertas',en:'Offers',fr:'Offres'},'tab.agenda':{es:'Agenda',en:'Schedule',fr:'Agenda'},'tab.academy':{es:'Academy',en:'Academy',fr:'Academy'},'tab.profile':{es:'Perfil',en:'Profile',fr:'Profil'},
+    'det.title':{es:'Detalle de la oferta',en:'Offer detail',fr:'Détail de l’offre'},
+    'det.role':{es:'Perfil',en:'Role',fr:'Profil'},'det.mode':{es:'Modalidad',en:'Format',fr:'Format'},'det.dur':{es:'Duración',en:'Duration',fr:'Durée'},'det.start':{es:'Inicio',en:'Start',fr:'Début'},
+    'det.trainreq':{es:'Formación requerida para este ensayo',en:'Training required for this trial',fr:'Formation requise pour cet essai'},
+    'lock.locked':{es:'Bloqueado',en:'Locked',fr:'Verrouillé'},'lock.open':{es:'Desbloqueado',en:'Unlocked',fr:'Déverrouillé'},
+    'apply.do':{es:'Solicitar plaza',en:'Apply for this role',fr:'Postuler à ce poste'},'apply.review':{es:'En revisión por NextGen…',en:'Under review by NextGen…',fr:'En cours d’examen par NextGen…'},'apply.done':{es:'Plaza confirmada ✓',en:'Place confirmed ✓',fr:'Place confirmée ✓'},
+    'train.available':{es:'Disponible',en:'Available',fr:'Disponible'},
+    'ag.conf':{es:'Confirmado',en:'Confirmed',fr:'Confirmé'},'ag.pend':{es:'Pendiente de confirmar',en:'Pending confirmation',fr:'En attente de confirmation'},'ag.ins':{es:'Inscrita',en:'Enrolled',fr:'Inscrite'},
+    'ac.lockt':{es:'Formación del ensayo bloqueada',en:'Trial training locked',fr:'Formation de l’essai verrouillée'},
+    'ac.locks':{es:'Solicita y consigue una plaza para desbloquear los cursos específicos de tu estudio.',en:'Apply and get a place to unlock the courses specific to your study.',fr:'Postulez et obtenez une place pour déverrouiller les cours spécifiques à votre étude.'},
+    'ac.certified':{es:'Certificada',en:'Certified',fr:'Certifiée'},'ac.completed':{es:'Completado',en:'Completed',fr:'Terminé'},'ac.viewcert':{es:'Ver certificado',en:'View certificate',fr:'Voir le certificat'},'ac.inprog':{es:'En curso',en:'In progress',fr:'En cours'},'ac.continue':{es:'Continuar',en:'Continue',fr:'Continuer'},
+    'ac.yourtrial':{es:'Tu ensayo',en:'Your trial',fr:'Votre essai'},
+    'ac.trialp':{es:'Formación obligatoria antes del despliegue. Cada curso completado se añade a tu perfil.',en:'Mandatory training before deployment. Each completed course is added to your profile.',fr:'Formation obligatoire avant le déploiement. Chaque cours complété est ajouté à votre profil.'},
+    'ac.required':{es:'Requerido',en:'Required',fr:'Requis'},'ac.notstarted':{es:'Sin empezar',en:'Not started',fr:'Non commencé'},'ac.review':{es:'Repasar',en:'Review',fr:'Réviser'},'ac.start':{es:'Empezar',en:'Start',fr:'Commencer'},'ac.protoc':{es:'Específico del protocolo',en:'Protocol-specific',fr:'Spécifique au protocole'},
+    'pr.profile':{es:'Perfil',en:'Profile',fr:'Profil'},'pr.trials':{es:'Ensayos',en:'Trials',fr:'Essais'},'pr.certs':{es:'Certif.',en:'Certs',fr:'Certif.'},
+    'pr.section':{es:'Certificaciones y datos',en:'Certifications and details',fr:'Certifications et données'},
+    'pr.valid':{es:'Vigente',en:'Valid',fr:'Valide'},'pr.inprog':{es:'En curso · 60%',en:'In progress · 60%',fr:'En cours · 60%'},
+    'pr.area':{es:'Área terapéutica',en:'Therapeutic area',fr:'Aire thérapeutique'},'pr.platforms':{es:'Plataformas eCRF',en:'eCRF platforms',fr:'Plateformes eCRF'},'pr.avail':{es:'Disponibilidad',en:'Availability',fr:'Disponibilité'},'pr.lang':{es:'Idioma',en:'Language',fr:'Langue'},
+    'ob.create':{es:'Crear cuenta',en:'Create account',fr:'Créer un compte'},'ob.continue':{es:'Continuar',en:'Continue',fr:'Continuer'},'ob.pay':{es:'Pagar 20€ y activar',en:'Pay €20 and activate',fr:'Payer 20€ et activer'},'ob.enter':{es:'Entrar a TAKECARE',en:'Enter TAKECARE',fr:'Entrer dans TAKECARE'},'ob.back':{es:'Atrás',en:'Back',fr:'Retour'},'ob.skip':{es:'Ya tengo cuenta · entrar',en:'I already have an account · sign in',fr:'J’ai déjà un compte · entrer'},
+    'toast.paid':{es:'Pago simulado · 20€ retenidos (reembolsables)',en:'Simulated payment · €20 held (refundable)',fr:'Paiement simulé · 20€ retenus (remboursables)'},
+    'toast.created':{es:'¡Cuenta creada! Tu perfil está en verificación',en:'Account created! Your profile is under review',fr:'Compte créé ! Votre profil est en cours de vérification'},
+    'toast.sent':{es:'Solicitud enviada — NextGen está revisando tu perfil',en:'Application sent — NextGen is reviewing your profile',fr:'Candidature envoyée — NextGen examine votre profil'},
+    'toast.selected':{es:'¡Has sido seleccionada! Formación del ensayo desbloqueada en Academy',en:'You’ve been selected! Trial training unlocked in Academy',fr:'Vous avez été sélectionnée ! Formation de l’essai déverrouillée dans Academy'},
+    'done.h':{es:'¡Bienvenida, {n}!',en:'Welcome, {n}!',fr:'Bienvenue, {n} !'},
+    'done.s':{es:'Tu perfil está en verificación. En cuanto NextGen lo valide, empezarás a recibir ofertas compatibles. Mientras, ya puedes explorar la app.',en:'Your profile is under review. As soon as NextGen validates it, you’ll start receiving matching offers. Meanwhile, you can explore the app.',fr:'Votre profil est en cours de vérification. Dès que NextGen le valide, vous recevrez des offres compatibles. En attendant, explorez l’app.'},
+    'greet.html':{es:'Hola, <b id="greet-name">{n}.</b> Tienes <b>4 turnos compatibles</b> cerca de ti.',en:'Hi, <b id="greet-name">{n}.</b> You have <b>4 matching shifts</b> near you.',fr:'Bonjour, <b id="greet-name">{n}.</b> Vous avez <b>4 missions compatibles</b> près de vous.'}
+  };
+  let LANG='es';
+  function t(k){ return (T[k] && T[k][LANG]) || (T[k] && T[k].es) || k; }
+  const NEXTLANG={es:'EN',en:'FR',fr:'ES'}, CYCLE={es:'en',en:'fr',fr:'es'};
+
+  function applyLang(l){
+    LANG=l; document.documentElement.lang=l;
+    document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n'); if(T[k]) el.textContent=t(k); });
+    document.querySelectorAll('[data-i18n-html]').forEach(el=>{ const k=el.getAttribute('data-i18n-html'); if(T[k]) el.innerHTML=t(k); });
+    document.getElementById('langBtn').textContent=NEXTLANG[l];
+    document.querySelectorAll('.lang-pick button').forEach(b=>b.classList.toggle('on', b.dataset.l===l));
+    obShow(obI);            // refresh onboarding buttons
+    setGreeting();
+    document.getElementById('done-sub').textContent=t('done.s');
+    setDoneHead();
+    if(currentOffer) refreshDetailI18n();
+    if(selectedOffer) renderAcademyTrial();
+  }
+  function cycleLang(){ applyLang(CYCLE[LANG]); }
+  function setLang(l){ applyLang(l); }
+
+  /* ───────── Onboarding ───────── */
+  const OB=['ob-welcome','ob-1','ob-2','ob-3','ob-4','ob-5','ob-6','ob-done'];
+  let obI=0;
+  function obShow(i){
+    obI=i;
+    OB.forEach((id,k)=>document.getElementById(id).classList.toggle('show',k===i));
+    document.getElementById('ob-scroll').scrollTop=0;
+    const numbered=(i>=1&&i<=6);
+    document.getElementById('ob-bar').classList.toggle('hide',!numbered);
+    document.querySelectorAll('.ob-seg').forEach(s=>s.classList.toggle('on', numbered&&(+s.dataset.s)<=i));
+    const next=document.getElementById('ob-next'), skip=document.getElementById('ob-skip');
+    if(i===0){ next.textContent=t('ob.create'); skip.style.display='block'; skip.textContent=t('ob.skip'); }
+    else if(i===6){ next.textContent=t('ob.pay'); skip.style.display='none'; }
+    else if(i===7){ next.textContent=t('ob.enter'); skip.style.display='none'; }
+    else { next.textContent=t('ob.continue'); skip.style.display='none'; }
+    let back=document.getElementById('ob-back');
+    if(numbered){ if(!back){ back=document.createElement('button'); back.id='ob-back'; back.className='btn-ghost-ob'; back.onclick=obBack; document.getElementById('ob-foot').prepend(back); } back.textContent=t('ob.back'); }
+    else if(back){ back.remove(); }
+    if(i===2){ const p=(document.getElementById('in-phone').value||'').trim(); document.getElementById('sms-phone').textContent = p||'+34 600 00 00 00'; }
+  }
+  function obNext(){
+    if(obI===7){ finishOnboarding(); return; }
+    if(obI===6){ toast(t('toast.paid')); }
+    obShow(Math.min(obI+1,OB.length-1));
+    if(obI===7) setDoneHead();
+  }
+  function obBack(){ obShow(Math.max(obI-1,0)); }
+
+  function smsAdvance(el,idx){
+    el.value=el.value.replace(/\D/g,'');
+    const boxes=document.querySelectorAll('.sms-box');
+    if(el.value && idx<boxes.length-1) boxes[idx+1].focus();
+  }
+  let certN=0; const CERTS=['certificado_GCP.pdf','certificado_IATA.pdf','titulo_enfermeria.pdf','curso_eCRF.pdf'];
+  function addCert(){
+    if(certN>=CERTS.length) return;
+    const f=CERTS[certN++];
+    const div=document.createElement('div'); div.className='file-chip';
+    div.innerHTML=`<span class="fok"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span>${f}<span class="rm" onclick="this.parentElement.remove();certN--">×</span>`;
+    document.getElementById('cert-files').appendChild(div);
+  }
+
+  function toggleOpt(el){ const g=el.closest('.opt-grid'); if(g.dataset.select==='single'){ g.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel')); el.classList.add('sel'); } else el.classList.toggle('sel'); }
+  function selOf(id){ return [...document.querySelectorAll('#'+id+' .opt.sel')].map(o=>o.textContent.trim()); }
+  let userName='Laura Méndez';
+  function fullName(){ const v=(document.getElementById('in-name').value||'').trim(); return v||'Laura Méndez'; }
+  function firstName(){ return fullName().split(' ')[0]; }
+  function initials(){ const p=fullName().split(' ').filter(Boolean); return ((p[0]?.[0]||'L')+(p[1]?.[0]||p[0]?.[1]||'M')).toUpperCase(); }
+  function setDoneHead(){ document.getElementById('done-head').textContent=t('done.h').replace('{n}',firstName()); }
+  function setGreeting(){ const g=document.getElementById('greet'); if(g) g.innerHTML=t('greet.html').replace('{n}',firstName()); }
+
+  function skipOnboarding(){ enterApp(); }
+  function finishOnboarding(){
+    userName=fullName(); const ini=initials();
+    document.getElementById('hdr-av').textContent=ini;
+    document.getElementById('prof-av').textContent=ini;
+    document.getElementById('prof-name').textContent=fullName();
+    const role=selOf('role-grid')[0]||'CRN', region=selOf('region-grid')[0]||'Madrid';
+    document.getElementById('prof-role').textContent=(role==='CRN'?'Clinical Research Nurse':role)+' · '+region;
+    const areas=selOf('area-grid'); if(areas.length) document.getElementById('prof-area').textContent=areas.join(' · ');
+    enterApp(); toast(t('toast.created'));
+  }
+  function enterApp(){
+    appEntered=true;
+    document.getElementById('onboarding').classList.add('hidden');
+    document.getElementById('app-view').style.display='block';
+    document.getElementById('tabbar').style.display='flex';
+    setGreeting();
+    go('ofertas', document.querySelector('.tab[data-tab="ofertas"]'));
+  }
+
+  /* ───────── App ───────── */
+  const OFFERS={
+    onco:{title:'Oncología · Ensayo Fase II',pay:'32 €/h',role:'CRN',mode:'Presencial',dur:'3 meses',start:'12 jun',desc:'Ensayo oncológico de Fase II en tumores sólidos. Administración de tratamiento, recogida de muestras y seguimiento de pacientes según protocolo.',trial:'Oncología · Fase II',courses:[{nm:'GCP específico del protocolo',st:'45 min'},{nm:'IATA · Transporte de muestras (Cat. B)',st:'30 min'},{nm:'eCRF · Medidata Rave del estudio',st:'1 h'},{nm:'Protocolo ONCO-II · manejo del fármaco',st:'40 min'},{nm:'Notificación de SAE y farmacovigilancia',st:'25 min'}]},
+    neuro:{title:'Neurología · Visitas domiciliarias',pay:'28 €/h',role:'Home Nurse',mode:'DCT (domicilio)',dur:'6 semanas',start:'Inmediato',desc:'Ensayo descentralizado (DCT). Visitas en el domicilio del paciente, evaluaciones neurológicas y carga de datos en remoto.',trial:'Neurología · DCT',courses:[{nm:'GCP · ensayos descentralizados (DCT)',st:'40 min'},{nm:'Protocolo NEU-04 · escalas neurológicas',st:'50 min'},{nm:'eCRF en remoto · REDCap',st:'45 min'},{nm:'Seguridad y consentimiento en domicilio',st:'20 min'}]},
+    cardio:{title:'Cardiología · Study Coordinator',pay:'34 €/h',role:'Study Coordinator',mode:'Presencial',dur:'12 meses',start:'Inmediato',desc:'Coordinación de estudio cardiológico de larga duración: gestión de visitas, documentación regulatoria y comunicación con el Investigador Principal.',trial:'Cardiología · Coordinación',courses:[{nm:'GCP · rol de Study Coordinator',st:'45 min'},{nm:'Protocolo CARD-12 · endpoints cardiacos',st:'55 min'},{nm:'Gestión documental y archivo (TMF)',st:'35 min'},{nm:'eCRF · Oracle Clinical',st:'1 h'}]}
+  };
+  let currentOffer=null, selectedOffer=null;
+  function go(id,btn){ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',p.id===id)); document.querySelectorAll('.tab').forEach(tb=>tb.classList.remove('active')); if(btn) btn.classList.add('active'); document.getElementById('app-view').scrollTop=0; }
+  function setTab(name){ document.querySelectorAll('.tab').forEach(tb=>tb.classList.toggle('active',tb.dataset.tab===name)); }
+  function d(id,v){ document.getElementById(id).textContent=v; }
+  function openOffer(id){ currentOffer=id; const o=OFFERS[id]; d('d-title',o.title); d('d-pay',o.pay); d('d-role',o.role); d('d-mode',o.mode); d('d-dur',o.dur); d('d-start',o.start); d('d-desc',o.desc); refreshDetailI18n(); go('detalle',null); setTab('ofertas'); }
+  function refreshDetailI18n(){
+    const id=currentOffer, o=OFFERS[id], unlocked=(selectedOffer===id);
+    document.getElementById('d-trainlist').innerHTML=o.courses.map(c=>`<div class="train-li ${unlocked?'unlocked':''}"><span class="ico"></span><span class="nm">${c.nm}</span><span class="st">${unlocked?t('train.available'):c.st}</span></div>`).join('');
+    document.getElementById('d-trainbox').classList.toggle('train-locked',!unlocked);
+    const ll=document.getElementById('d-locklabel'); ll.classList.toggle('open',unlocked);
+    ll.innerHTML=(unlocked?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l4 4 10-10"/></svg> '+t('lock.open'):'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> '+t('lock.locked'));
+    const btn=document.getElementById('d-applybtn'); btn.className='btn-apply';
+    if(unlocked){ btn.classList.add('done'); btn.textContent=t('apply.done'); } else btn.textContent=t('apply.do');
+  }
+  function backToOfertas(){ go('ofertas',null); setTab('ofertas'); }
+  function applyPlaza(){
+    const btn=document.getElementById('d-applybtn'); btn.classList.add('review'); btn.textContent=t('apply.review'); toast(t('toast.sent'));
+    setTimeout(()=>{ selectedOffer=currentOffer; refreshDetailI18n();
+      const tag=document.getElementById('state-'+currentOffer); if(tag) tag.outerHTML=`<span id="state-${currentOffer}" class="pill-sel">✓</span>`;
+      renderAcademyTrial(); document.getElementById('academy-dot').classList.add('on'); toast(t('toast.selected'));
+    },1600);
+  }
+  function renderAcademyTrial(){
+    const banner=document.getElementById('trial-banner'), wrap=document.getElementById('trial-courses');
+    if(!selectedOffer){ banner.className='trial-banner locked'; wrap.innerHTML=''; return; }
+    const o=OFFERS[selectedOffer]; banner.className='trial-banner open';
+    banner.querySelector('.tb-in').outerHTML=`<div class="tb-in"><div class="eyebrow"><span style="width:18px;height:1.5px;background:var(--mint);display:inline-block;"></span> ${t('ac.yourtrial')}</div><h3>${o.trial}</h3><p>${t('ac.trialp')}</p></div>`;
+    wrap.innerHTML=o.courses.map((c,i)=>`<div class="course trial"><div class="course-top"><div><div class="course-name">${c.nm}</div><div class="course-sub">${t('ac.protoc')} · ${c.st}</div></div><span class="badge-cert req">${t('ac.required')}</span></div><div class="bar"><i style="width:${i===0?'100':'0'}%"></i></div><div class="course-foot"><span class="course-pct">${i===0?t('ac.completed'):t('ac.notstarted')}</span><button class="course-btn ${i===0?'':'solid'}">${i===0?t('ac.review'):t('ac.start')}</button></div></div>`).join('');
+  }
+  let toastTimer; function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2600); }
+
+  /* ───────── Role pick + Admin ───────── */
+  let appEntered=false;
+  function showRolepick(){ document.getElementById('rolepick').classList.remove('hidden'); }
+  function hideAll(){
+    document.getElementById('onboarding').classList.add('hidden');
+    document.getElementById('app-view').style.display='none';
+    document.getElementById('tabbar').style.display='none';
+    document.getElementById('admin-view').style.display='none';
+    document.getElementById('admin-tabbar').style.display='none';
+  }
+  function chooseNurse(){
+    document.getElementById('rolepick').classList.add('hidden');
+    document.getElementById('admin-view').style.display='none';
+    document.getElementById('admin-tabbar').style.display='none';
+    if(appEntered){ document.getElementById('onboarding').classList.add('hidden'); document.getElementById('app-view').style.display='block'; document.getElementById('tabbar').style.display='flex'; }
+    else { document.getElementById('onboarding').classList.remove('hidden'); }
+  }
+  function chooseAdmin(){
+    document.getElementById('rolepick').classList.add('hidden');
+    document.getElementById('onboarding').classList.add('hidden');
+    document.getElementById('app-view').style.display='none';
+    document.getElementById('tabbar').style.display='none';
+    document.getElementById('admin-view').style.display='block';
+    document.getElementById('admin-tabbar').style.display='flex';
+    if(!document.getElementById('nurse-list').children.length) renderNurses();
+    adminGo('adm-inicio', atab('inicio'));
+  }
+  function atab(name){ return document.querySelector('.atab[data-atab="'+name+'"]'); }
+  function adminGo(id,btn){
+    document.querySelectorAll('.apanel').forEach(p=>p.classList.toggle('show',p.id===id));
+    document.querySelectorAll('.atab').forEach(tb=>tb.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    document.getElementById('admin-view').scrollTop=0;
+  }
+  function openPublicar(){ adminGo('adm-publicar', atab('vacantes')); }
+  function publishVacancy(){
+    const title=(document.getElementById('v-title').value||'Nueva vacante').trim();
+    const site=(document.getElementById('v-site').value||'Hospital / promotor').trim();
+    const role=selOf('v-role')[0]||'CRN', mode=selOf('v-mode')[0]||'Presencial';
+    const pay=(document.getElementById('v-pay').value||'30').trim(), dur=(document.getElementById('v-dur').value||'—').trim();
+    const card=document.createElement('div'); card.className='vac-card';
+    card.setAttribute('onclick',`openCandidatas('${title.replace(/'/g,"")}')`);
+    card.innerHTML=`<div class="vac-top"><div class="vac-title">${title}</div><div class="vac-pay">${pay} €/h</div></div><div class="vac-meta">${site} · ${mode} · ${role} · ${dur}</div><div class="vac-foot"><span class="status-pill active">Activa</span><span class="vac-cands">0 candidatas ›</span></div>`;
+    document.getElementById('vac-list').prepend(card);
+    adminGo('adm-vacantes', atab('vacantes'));
+    toast('Vacante publicada y disponible para el pool');
+  }
+  const CANDIDATES=[
+    {ini:'LM',name:'Laura Méndez',role:'CRN · Oncología',certs:['GCP','Rave'],match:'96%'},
+    {ini:'MR',name:'Marta Ruiz',role:'Home Nurse · Neuro',certs:['GCP','IATA'],match:'92%'},
+    {ini:'CS',name:'Carla Soto',role:'CRN · Cardio',certs:['GCP','REDCap'],match:'88%'},
+    {ini:'AB',name:'Ana Bravo',role:'Study Coordinator',certs:['GCP','Oracle'],match:'84%'}
+  ];
+  function openCandidatas(title){
+    document.getElementById('cand-title').textContent=title;
+    document.getElementById('cand-list').innerHTML=CANDIDATES.map((c,i)=>`<div class="nurse-card"><div class="nav-av">${c.ini}</div><div class="nbody"><div class="nname">${c.name}</div><div class="nrole">${c.role} · match ${c.match}</div><div class="ncerts">${c.certs.map(x=>`<span class="ncert">${x}</span>`).join('')}</div></div><button class="btn-sel" onclick="selectCand(this,'${c.name}')">Seleccionar</button></div>`).join('');
+    adminGo('adm-candidatas', atab('vacantes'));
+  }
+  function selectCand(btn,name){ btn.classList.add('done'); btn.textContent='Seleccionada ✓'; toast('Has seleccionado a '+name+' · se le ha desbloqueado la formación del ensayo'); }
+  const NURSES=[
+    {ini:'LM',name:'Laura Méndez',role:'CRN · Oncología · Madrid',certs:['GCP','Rave'],st:'Verificada'},
+    {ini:'MR',name:'Marta Ruiz',role:'Home Nurse · Neuro · Valencia',certs:['GCP','IATA'],st:'Verificada'},
+    {ini:'CS',name:'Carla Soto',role:'CRN · Cardio · Barcelona',certs:['GCP','REDCap'],st:'En verificación'},
+    {ini:'AB',name:'Ana Bravo',role:'Study Coordinator · Madrid',certs:['GCP','Oracle'],st:'Verificada'},
+    {ini:'PG',name:'Paula Gómez',role:'CRN · Dermatología · Sevilla',certs:['GCP'],st:'En verificación'},
+    {ini:'NL',name:'Nuria López',role:'Home Nurse · DCT · Bilbao',certs:['GCP','IATA','REDCap'],st:'Verificada'}
+  ];
+  function renderNurses(){
+    document.getElementById('nurse-list').innerHTML=NURSES.map(n=>`<div class="nurse-card"><div class="nav-av">${n.ini}</div><div class="nbody"><div class="nname">${n.name}</div><div class="nrole">${n.role}</div><div class="ncerts">${n.certs.map(x=>`<span class="ncert">${x}</span>`).join('')}</div></div><span class="status-pill ${n.st==='Verificada'?'verif':'pend'}">${n.st}</span></div>`).join('');
+  }
+
+  /* init */
+  applyLang('es'); obShow(0); setGreeting();
+</script>
+</body>
+</html>

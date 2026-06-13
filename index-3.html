@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<title>NextGen Clinical Insights — Precision in care. Excellence in execution.</title>
+<meta name="description" content="Staffing clínico especializado, gestión de proyectos y formación para ensayos clínicos. Conectamos enfermeras de investigación con los ensayos que las necesitan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1C3144;
+    --steel: #5A7490;
+    --mint: #7EC8A0;
+    --mint-deep: #2E7D5A;
+    --paper: #FBFCFD;
+    --cloud: #EEF3F8;
+    --line: #DCE5EE;
+    --ink: #1C3144;
+    --muted: #647688;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(251, 252, 253, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  nav.scrolled { border-bottom-color: var(--line); }
+  .nav-inner {
+    max-width: 1120px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-logo svg { width: 34px; height: 34px; }
+  .nav-logo-text { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 17px; letter-spacing: 0.04em; color: var(--navy); }
+  .nav-logo-text span { color: var(--steel); font-weight: 400; }
+  .nav-links { display: flex; align-items: center; gap: 30px; }
+  .nav-links a { text-decoration: none; color: var(--ink); font-size: 14px; font-weight: 400; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--steel); }
+  .nav-cta {
+    background: var(--navy); color: #fff !important; padding: 9px 18px;
+    border-radius: 8px; font-weight: 500 !important; transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--steel); }
+  .lang-toggle {
+    background: none; border: 1px solid var(--line); border-radius: 7px;
+    padding: 6px 11px; font-family: 'Inter'; font-size: 13px; font-weight: 500;
+    color: var(--steel); cursor: pointer; transition: all 0.2s;
+  }
+  .lang-toggle:hover { border-color: var(--steel); background: var(--cloud); }
+  .nav-toggle { display: none; background: none; border: none; cursor: pointer; padding: 6px; }
+  .nav-toggle span { display: block; width: 22px; height: 2px; background: var(--navy); margin: 4px 0; transition: 0.3s; }
+
+  /* ===== HERO ===== */
+  .hero { position: relative; padding: 160px 0 100px; overflow: hidden; background: linear-gradient(165deg, #EEF3F8 0%, #FBFCFD 55%); }
+  .hero-grid {
+    position: absolute; inset: 0; z-index: 0;
+    opacity: 0.5;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 760px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--mint-deep); margin-bottom: 24px;
+  }
+  .eyebrow::before { content: ''; width: 22px; height: 1.5px; background: var(--mint); }
+  .hero h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); color: var(--navy); margin-bottom: 24px; }
+  .hero h1 em { font-style: italic; color: var(--steel); }
+  .hero-sub { font-size: clamp(1.05rem, 2vw, 1.3rem); color: #3D4F60; max-width: 580px; margin-bottom: 18px; font-weight: 400; }
+  .hero-tagline { font-family: 'Fraunces', serif; font-style: italic; font-size: 1.15rem; color: var(--navy); font-weight: 500; margin-bottom: 38px; }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--navy); color: #fff; text-decoration: none;
+    padding: 15px 30px; border-radius: 10px; font-weight: 500; font-size: 15px;
+    display: inline-flex; align-items: center; gap: 9px; transition: all 0.25s;
+    border: none; cursor: pointer; font-family: 'Inter';
+  }
+  .btn-primary:hover { background: var(--steel); transform: translateY(-2px); box-shadow: 0 12px 28px -10px rgba(28,49,68,0.4); }
+  .btn-ghost {
+    background: transparent; color: var(--navy); text-decoration: none;
+    padding: 15px 26px; border-radius: 10px; font-weight: 500; font-size: 15px;
+    border: 1px solid var(--line); transition: all 0.25s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-ghost:hover { border-color: var(--steel); background: #fff; }
+
+  /* floating nodes hero motif */
+  .node-field { position: absolute; top: 0; right: -80px; width: 520px; height: 520px; z-index: 1; opacity: 0.9; pointer-events: none; }
+
+  /* ===== STAT STRIP ===== */
+  .stats { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; }
+  .stats-inner { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 38px 24px; text-align: center; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: none; }
+  .stat-num { font-family: 'Fraunces', serif; font-size: 2.4rem; font-weight: 600; color: var(--navy); line-height: 1; }
+  .stat-num span { color: var(--mint-deep); }
+  .stat-label { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  /* ===== SECTION BASE ===== */
+  section { position: relative; }
+  .section-pad { padding: 100px 0; }
+  .section-eyebrow {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--steel); margin-bottom: 16px;
+  }
+  .section-title { font-size: clamp(2rem, 4vw, 2.9rem); color: var(--navy); margin-bottom: 20px; max-width: 640px; }
+  .section-intro { font-size: 1.1rem; color: var(--muted); max-width: 600px; font-weight: 300; }
+
+  /* ===== ABOUT ===== */
+  .about { background: var(--navy); color: #fff; }
+  .about .section-eyebrow { color: var(--mint); }
+  .about .section-title { color: #fff; }
+  .about-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 60px; align-items: start; }
+  .about-text p { color: rgba(255,255,255,0.92); margin-bottom: 18px; font-weight: 400; font-size: 1.05rem; }
+  .about-text strong { color: var(--mint); font-weight: 600; }
+  .founders { display: flex; flex-direction: column; gap: 14px; }
+  .founder {
+    display: flex; align-items: center; gap: 16px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 16px 18px;
+  }
+  .founder-avatar {
+    width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 15px; font-family: 'Inter';
+  }
+  .fa-1 { background: var(--steel); color: #fff; }
+  .fa-2 { background: rgba(126,200,160,0.25); color: var(--mint); }
+  .fa-3 { background: var(--mint); color: var(--navy); }
+  .founder-name { font-weight: 500; font-size: 15px; color: #fff; }
+  .founder-role { font-size: 12.5px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+
+  /* ===== SERVICES ===== */
+  .services-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 56px; }
+  .service {
+    background: #fff; border: 1px solid var(--line); border-radius: 18px;
+    padding: 34px; transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .service::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--steel), var(--mint)); transform: scaleX(0);
+    transform-origin: left; transition: transform 0.4s;
+  }
+  .service:hover { transform: translateY(-4px); box-shadow: 0 20px 50px -24px rgba(28,49,68,0.25); border-color: transparent; }
+  .service:hover::before { transform: scaleX(1); }
+  .service-icon {
+    width: 50px; height: 50px; border-radius: 13px; background: var(--cloud);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+  }
+  .service-icon svg { width: 26px; height: 26px; stroke: var(--steel); fill: none; stroke-width: 1.6; }
+  .service h3 { font-size: 1.35rem; color: var(--navy); margin-bottom: 12px; }
+  .service p { color: var(--muted); font-size: 0.97rem; font-weight: 300; }
+  .service-list { list-style: none; margin-top: 16px; }
+  .service-list li { font-size: 0.9rem; color: var(--steel); padding: 5px 0 5px 22px; position: relative; }
+  .service-list li::before { content: '→'; position: absolute; left: 0; color: var(--mint-deep); }
+
+  /* ===== TAKECARE ===== */
+  .takecare { background: linear-gradient(160deg, var(--cloud) 0%, #fff 100%); }
+  .tc-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .tc-badge {
+    display: inline-block; background: var(--navy); color: var(--mint);
+    font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 20px; margin-bottom: 22px;
+  }
+  .tc-title { font-size: clamp(2rem, 4vw, 2.8rem); color: var(--navy); margin-bottom: 20px; }
+  .tc-title span { color: var(--mint-deep); }
+  .tc-steps { margin-top: 28px; }
+  .tc-step { display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .tc-step:last-child { border-bottom: none; }
+  .tc-step-num {
+    width: 30px; height: 30px; border-radius: 50%; background: var(--navy); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex-shrink: 0;
+  }
+  .tc-step-text strong { display: block; color: var(--navy); font-weight: 500; font-size: 0.98rem; margin-bottom: 2px; }
+  .tc-step-text span { color: var(--muted); font-size: 0.9rem; font-weight: 300; }
+  .tc-visual {
+    background: var(--navy); border-radius: 24px; padding: 40px; color: #fff;
+    position: relative; overflow: hidden;
+  }
+  .tc-visual-glow { position: absolute; width: 200px; height: 200px; border-radius: 50%; background: var(--mint); opacity: 0.12; top: -50px; right: -50px; }
+  .tc-modules { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 2; }
+  .tc-module { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 18px; }
+  .tc-module-name { font-weight: 600; font-size: 15px; color: var(--mint); margin-bottom: 4px; }
+  .tc-module-desc { font-size: 13px; color: rgba(255,255,255,0.88); font-weight: 400; }
+
+  /* ===== AUDIENCE ===== */
+  .audience-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 50px; }
+  .aud-card { border: 1px solid var(--line); border-radius: 18px; padding: 36px; background: #fff; }
+  .aud-card h3 { font-size: 1.4rem; color: var(--navy); margin-bottom: 8px; }
+  .aud-tag { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mint-deep); margin-bottom: 16px; display: block; }
+  .aud-card p { color: var(--muted); font-weight: 300; margin-bottom: 18px; }
+  .aud-card ul { list-style: none; }
+  .aud-card li { padding: 7px 0 7px 26px; position: relative; font-size: 0.95rem; color: var(--ink); }
+  .aud-card li::before {
+    content: ''; position: absolute; left: 0; top: 13px; width: 14px; height: 2px; background: var(--mint);
+  }
+
+  /* ===== FAQ ===== */
+  .faq-list { max-width: 760px; margin: 50px auto 0; }
+  .faq-item { border-bottom: 1px solid var(--line); }
+  .faq-q {
+    width: 100%; background: none; border: none; cursor: pointer;
+    padding: 24px 0; display: flex; align-items: center; justify-content: space-between;
+    font-family: 'Inter'; font-size: 1.08rem; font-weight: 500; color: var(--navy); text-align: left;
+  }
+  .faq-q:hover { color: var(--steel); }
+  .faq-icon { flex-shrink: 0; width: 22px; height: 22px; position: relative; margin-left: 16px; }
+  .faq-icon::before, .faq-icon::after { content: ''; position: absolute; background: var(--steel); transition: transform 0.3s; }
+  .faq-icon::before { width: 14px; height: 2px; top: 10px; left: 4px; }
+  .faq-icon::after { width: 2px; height: 14px; top: 4px; left: 10px; }
+  .faq-item.open .faq-icon::after { transform: rotate(90deg); opacity: 0; }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+  .faq-a p { padding: 0 0 24px; color: var(--muted); font-weight: 300; max-width: 680px; }
+
+  /* ===== CONTACT / CTA ===== */
+  .contact { background: var(--navy); color: #fff; }
+  .contact-inner { text-align: center; max-width: 680px; margin: 0 auto; }
+  .contact .section-eyebrow { color: var(--mint); }
+  .contact h2 { font-size: clamp(2.2rem, 5vw, 3.2rem); color: #fff; margin-bottom: 20px; }
+  .contact h2 em { font-style: italic; color: var(--mint); }
+  .contact p { color: rgba(255,255,255,0.9); font-size: 1.1rem; font-weight: 400; margin-bottom: 38px; }
+  .calendly-wrap {
+    background: #fff; border-radius: 20px; padding: 8px; margin-top: 20px;
+    min-height: 630px; overflow: hidden;
+  }
+  .contact-alt { margin-top: 28px; font-size: 0.95rem; color: rgba(255,255,255,0.8); }
+  .contact-alt a { color: var(--mint); text-decoration: none; font-weight: 500; }
+
+  /* ===== FOOTER ===== */
+  footer { background: #16242F; color: rgba(255,255,255,0.78); padding: 60px 0 30px; }
+  .footer-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 30px; padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .footer-brand { max-width: 320px; }
+  .footer-brand .nav-logo-text { color: #fff; }
+  .footer-tagline { font-family: 'Fraunces', serif; font-style: italic; color: var(--mint); margin-top: 14px; font-size: 1.05rem; }
+  .footer-cols { display: flex; gap: 60px; flex-wrap: wrap; }
+  .footer-col h4 { font-family: 'Inter'; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 14px; font-weight: 600; }
+  .footer-col a { display: block; color: rgba(255,255,255,0.85); text-decoration: none; font-size: 14px; padding: 5px 0; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--mint); }
+  .footer-bottom { padding-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; }
+
+  /* reveal animation */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 880px) {
+    .nav-links { position: fixed; top: 62px; left: 0; right: 0; background: var(--paper); flex-direction: column; padding: 24px; gap: 18px; border-bottom: 1px solid var(--line); transform: translateY(-130%); transition: transform 0.35s; align-items: stretch; }
+    .nav-links.open { transform: translateY(0); }
+    .nav-toggle { display: block; }
+    .nav-links .lang-toggle { align-self: flex-start; }
+    .stats-inner { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(2) { border-right: none; }
+    .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid var(--line); }
+    .about-grid, .tc-wrap, .services-grid, .audience-grid { grid-template-columns: 1fr; gap: 36px; }
+    .node-field { display: none; }
+    .section-pad { padding: 70px 0; }
+    .tc-visual { order: -1; }
+  }
+  @media (max-width: 520px) {
+    .stats-inner { grid-template-columns: 1fr; }
+    .stat { border-right: none; border-bottom: 1px solid var(--line); }
+    .stat:last-child { border-bottom: none; }
+    .hero { padding: 130px 0 70px; }
+    .service { padding: 26px; }
+  }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#top" class="nav-logo">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <line x1="34" y1="30" x2="62" y2="30" stroke="#5A7490" stroke-width="4" stroke-linecap="round"/>
+        <line x1="34" y1="30" x2="20" y2="58" stroke="#5A7490" stroke-width="4" stroke-linecap="round"/>
+        <line x1="20" y1="58" x2="34" y2="80" stroke="#5A7490" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="34" cy="30" r="9" fill="#5A7490"/>
+        <circle cx="62" cy="30" r="6.5" fill="#5A7490" opacity="0.6"/>
+        <circle cx="20" cy="58" r="6.5" fill="#5A7490" opacity="0.6"/>
+        <circle cx="34" cy="80" r="11" fill="#5A7490"/>
+        <circle cx="34" cy="80" r="5" fill="#7EC8A0"/>
+      </svg>
+      <span class="nav-logo-text">NEXTGEN <span>Clinical Insights</span></span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#about" data-es="Quiénes somos" data-en="About" data-fr="À propos">Quiénes somos</a>
+      <a href="#services" data-es="Servicios" data-en="Services" data-fr="Services">Servicios</a>
+      <a href="#takecare" data-es="TAKECARE" data-en="TAKECARE" data-fr="TAKECARE">TAKECARE</a>
+      <a href="#faq" data-es="Preguntas" data-en="FAQ" data-fr="FAQ">Preguntas</a>
+      <button class="lang-toggle" id="langToggle">EN</button>
+      <a href="#contact" class="nav-cta" data-es="Reservar una llamada" data-en="Book a call" data-fr="Réserver un appel">Reservar una llamada</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menú"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero" id="top">
+  <svg class="hero-grid" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <pattern id="dots" width="44" height="44" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.4" fill="#5A7490" opacity="0.16"/>
+      </pattern>
+    </defs>
+    <rect width="1200" height="600" fill="url(#dots)"/>
+  </svg>
+  <svg class="node-field" viewBox="0 0 520 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <line x1="120" y1="140" x2="300" y2="90" stroke="#5A7490" stroke-width="1.5" opacity="0.3"/>
+    <line x1="300" y1="90" x2="420" y2="210" stroke="#5A7490" stroke-width="1.5" opacity="0.3"/>
+    <line x1="120" y1="140" x2="200" y2="320" stroke="#5A7490" stroke-width="1.5" opacity="0.3"/>
+    <line x1="200" y1="320" x2="380" y2="380" stroke="#7EC8A0" stroke-width="1.5" opacity="0.4"/>
+    <line x1="420" y1="210" x2="380" y2="380" stroke="#5A7490" stroke-width="1.5" opacity="0.3"/>
+    <line x1="300" y1="90" x2="200" y2="320" stroke="#5A7490" stroke-width="1.5" opacity="0.2"/>
+    <circle cx="120" cy="140" r="9" fill="#5A7490" opacity="0.7"/>
+    <circle cx="300" cy="90" r="7" fill="#5A7490" opacity="0.5"/>
+    <circle cx="420" cy="210" r="8" fill="#5A7490" opacity="0.6"/>
+    <circle cx="200" cy="320" r="13" fill="#5A7490"/>
+    <circle cx="200" cy="320" r="6" fill="#7EC8A0"/>
+    <circle cx="380" cy="380" r="9" fill="#7EC8A0" opacity="0.8"/>
+  </svg>
+  <div class="wrap hero-content">
+    <span class="eyebrow" data-es="Investigación clínica · España &amp; Europa" data-en="Clinical research · Spain &amp; Europe" data-fr="Recherche clinique · Espagne &amp; Europe">Investigación clínica · España &amp; Europa</span>
+    <h1 data-es="La ciencia no espera.<br><em>Nosotras tampoco.</em>" data-en="Science can't wait.<br><em>Neither do we.</em>" data-fr="La science n'attend pas.<br><em>Nous non plus.</em>">La ciencia no espera.<br><em>Nosotras tampoco.</em></h1>
+    <p class="hero-sub" data-es="Staffing clínico especializado, gestión de proyectos y formación para ensayos clínicos. Conectamos enfermeras de investigación certificadas con los ensayos que las necesitan." data-en="Specialized clinical staffing, project management and training for clinical trials. We connect certified research nurses with the trials that need them." data-fr="Personnel clinique spécialisé, gestion de projet et formation pour les essais cliniques. Nous connectons les infirmières de recherche certifiées avec les essais qui ont besoin d'elles.">Staffing clínico especializado, gestión de proyectos y formación para ensayos clínicos. Conectamos enfermeras de investigación certificadas con los ensayos que las necesitan.</p>
+    <p class="hero-tagline" data-es="“Precision in care. Excellence in execution.”" data-en="“Precision in care. Excellence in execution.”" data-fr="« Precision in care. Excellence in execution. »">“Precision in care. Excellence in execution.”</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary" data-es="Reservar una llamada" data-en="Book a call" data-fr="Réserver un appel">Reservar una llamada
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a href="#services" class="btn-ghost" data-es="Ver servicios" data-en="See services" data-fr="Voir les services">Ver servicios</a>
+    </div>
+  </div>
+</header>
+
+<!-- ===== STATS ===== -->
+<div class="stats">
+  <div class="stats-inner wrap" style="padding-left:0;padding-right:0;">
+    <div class="stat">
+      <div class="stat-num">80<span>%</span></div>
+      <div class="stat-label" data-es="de los ensayos sufren retrasos por falta de personal" data-en="of trials are delayed by staffing gaps" data-fr="des essais sont retardés par le manque de personnel">de los ensayos sufren retrasos por falta de personal</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-es="Día 1" data-en="Day 1" data-fr="Jour 1"><span>Día 1</span></div>
+      <div class="stat-label" data-es="nuestras profesionales operan desde el primer día" data-en="our professionals are operational from day one" data-fr="nos professionnelles sont opérationnelles dès le premier jour">nuestras profesionales operan desde el primer día</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-label" data-es="socias con experiencia directa en investigación clínica" data-en="founders with direct clinical research experience" data-fr="associées avec une expérience directe en recherche clinique">socias con experiencia directa en investigación clínica</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">2</div>
+      <div class="stat-label" data-es="países activos: España y Francia" data-en="active countries: Spain and France" data-fr="pays actifs : Espagne et France">países activos: España y Francia</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ABOUT ===== -->
+<section class="about section-pad" id="about">
+  <div class="wrap">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <span class="section-eyebrow" data-es="Quiénes somos" data-en="About us" data-fr="Qui sommes-nous">Quiénes somos</span>
+        <h2 class="section-title" data-es="Conocemos el sector desde dentro." data-en="We know this field from the inside." data-fr="Nous connaissons ce secteur de l'intérieur.">Conocemos el sector desde dentro.</h2>
+        <p data-es="NextGen Clinical Insights nace de una certeza: los ensayos clínicos se retrasan porque encontrar y formar al personal adecuado es lento, fragmentado y poco transparente. Nosotras lo hemos vivido como enfermeras de investigación, gestoras de proyecto y CRAs." data-en="NextGen Clinical Insights was born from one certainty: clinical trials get delayed because finding and training the right staff is slow, fragmented and opaque. We've lived it ourselves as research nurses, project managers and CRAs." data-fr="NextGen Clinical Insights est née d'une certitude : les essais cliniques prennent du retard car trouver et former le bon personnel est lent, fragmenté et opaque. Nous l'avons vécu nous-mêmes en tant qu'infirmières de recherche, chefs de projet et ARC.">NextGen Clinical Insights nace de una certeza: los ensayos clínicos se retrasan porque encontrar y formar al personal adecuado es lento, fragmentado y poco transparente. Nosotras lo hemos vivido como enfermeras de investigación, gestoras de proyecto y CRAs.</p>
+        <p data-es="Por eso construimos algo distinto: una consultora que recluta, forma y despliega enfermeras de investigación de élite, con un Project Manager senior detrás de cada proyecto. <strong>No enviamos personal. Desplegamos perfiles listos para operar.</strong>" data-en="So we built something different: a consultancy that recruits, trains and deploys elite research nurses, with a senior Project Manager behind every project. <strong>We don't send staff. We deploy profiles ready to operate.</strong>" data-fr="C'est pourquoi nous avons créé quelque chose de différent : un cabinet de conseil qui recrute, forme et déploie des infirmières de recherche d'élite, avec un chef de projet senior derrière chaque projet. <strong>Nous n'envoyons pas du personnel. Nous déployons des profils prêts à opérer.</strong>">Por eso construimos algo distinto: una consultora que recluta, forma y despliega enfermeras de investigación de élite, con un Project Manager senior detrás de cada proyecto. <strong>No enviamos personal. Desplegamos perfiles listos para operar.</strong></p>
+        <p data-es="Operamos desde España y Francia, con vocación europea." data-en="We operate from Spain and France, with a European vision." data-fr="Nous opérons depuis l'Espagne et la France, avec une vision européenne.">Operamos desde España y Francia, con vocación europea.</p>
+      </div>
+      <div class="founders reveal">
+        <div class="founder">
+          <div class="founder-avatar fa-1">AJ</div>
+          <div>
+            <div class="founder-name">Andrea Juan</div>
+            <div class="founder-role" data-es="Dirección Estratégica y Expansión Internacional" data-en="Strategy &amp; International Expansion" data-fr="Direction Stratégique &amp; Expansion Internationale">Dirección Estratégica y Expansión Internacional</div>
+          </div>
+        </div>
+        <div class="founder">
+          <div class="founder-avatar fa-2">RB</div>
+          <div>
+            <div class="founder-name">Rebeca Busto</div>
+            <div class="founder-role" data-es="Dirección de Operaciones y Calidad Clínica" data-en="Operations &amp; Clinical Quality" data-fr="Direction des Opérations &amp; Qualité Clinique">Dirección de Operaciones y Calidad Clínica</div>
+          </div>
+        </div>
+        <div class="founder">
+          <div class="founder-avatar fa-3">BP</div>
+          <div>
+            <div class="founder-name">Beatriz Pobo</div>
+            <div class="founder-role" data-es="Dirección Comercial y Relaciones Institucionales" data-en="Business &amp; Institutional Relations" data-fr="Direction Commerciale &amp; Relations Institutionnelles">Dirección Comercial y Relaciones Institucionales</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SERVICES ===== -->
+<section class="section-pad" id="services">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="section-eyebrow" data-es="Qué hacemos" data-en="What we do" data-fr="Ce que nous faisons">Qué hacemos</span>
+      <h2 class="section-title" data-es="Cuatro formas de eliminar la fricción del ensayo." data-en="Four ways to remove trial friction." data-fr="Quatre façons d'éliminer les frictions de l'essai.">Cuatro formas de eliminar la fricción del ensayo.</h2>
+    </div>
+    <div class="services-grid">
+      <div class="service reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <h3 data-es="Staffing de investigación" data-en="Research staffing" data-fr="Personnel de recherche">Staffing de investigación</h3>
+        <p data-es="Enfermeras de investigación (CRNs) y coordinadoras de estudio pre-certificadas en GCP, listas para operar en cualquier centro desde el primer día." data-en="Research nurses (CRNs) and study coordinators pre-certified in GCP, ready to operate at any site from day one." data-fr="Infirmières de recherche (CRN) et coordinatrices d'étude pré-certifiées BPC, prêtes à opérer sur n'importe quel site dès le premier jour.">Enfermeras de investigación (CRNs) y coordinadoras de estudio pre-certificadas en GCP, listas para operar en cualquier centro desde el primer día.</p>
+        <ul class="service-list">
+          <li data-es="Perfiles verificados y certificados" data-en="Verified, certified profiles" data-fr="Profils vérifiés et certifiés">Perfiles verificados y certificados</li>
+          <li data-es="Presencial, remoto o ensayos descentralizados (DCT)" data-en="On-site, remote or decentralized trials (DCT)" data-fr="Présentiel, à distance ou essais décentralisés (DCT)">Presencial, remoto o ensayos descentralizados (DCT)</li>
+        </ul>
+      </div>
+      <div class="service reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/></svg></div>
+        <h3 data-es="Gestión de proyecto (PMO)" data-en="Project Management (PMO)" data-fr="Gestion de projet (PMO)">Gestión de proyecto (PMO)</h3>
+        <p data-es="Un Project Manager senior detrás de cada despliegue: gestión de hitos, reporting al cliente y comunicación directa con el Investigador Principal." data-en="A senior Project Manager behind every deployment: milestone tracking, client reporting and direct communication with the Principal Investigator." data-fr="Un chef de projet senior derrière chaque déploiement : suivi des jalons, reporting client et communication directe avec l'Investigateur Principal.">Un Project Manager senior detrás de cada despliegue: gestión de hitos, reporting al cliente y comunicación directa con el Investigador Principal.</p>
+        <ul class="service-list">
+          <li data-es="Site management y seguimiento de hitos" data-en="Site management and milestone tracking" data-fr="Gestion du site et suivi des jalons">Site management y seguimiento de hitos</li>
+          <li data-es="Gestión de eCRF y resolución de queries" data-en="eCRF management and query resolution" data-fr="Gestion eCRF et résolution de queries">Gestión de eCRF y resolución de queries</li>
+        </ul>
+      </div>
+      <div class="service reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1 2 3 6 3s6-2 6-3v-5"/></svg></div>
+        <h3 data-es="NextGen Academy" data-en="NextGen Academy" data-fr="NextGen Academy">NextGen Academy</h3>
+        <p data-es="Formación y certificación especializada antes de pisar el centro: GCP, IATA, formación específica del protocolo y plataformas eCRF." data-en="Specialized training and certification before stepping on site: GCP, IATA, protocol-specific training and eCRF platforms." data-fr="Formation et certification spécialisées avant d'arriver sur le site : BPC, IATA, formation spécifique au protocole et plateformes eCRF.">Formación y certificación especializada antes de pisar el centro: GCP, IATA, formación específica del protocolo y plataformas eCRF.</p>
+        <ul class="service-list">
+          <li data-es="Webinars en directo + contenido a demanda" data-en="Live webinars + on-demand content" data-fr="Webinaires en direct + contenu à la demande">Webinars en directo + contenido a demanda</li>
+          <li data-es="Certificados vinculados al perfil profesional" data-en="Certificates linked to the professional profile" data-fr="Certificats liés au profil professionnel">Certificados vinculados al perfil profesional</li>
+        </ul>
+      </div>
+      <div class="service reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v2M15 1v2M9 21v2M15 21v2M1 9h2M1 15h2M21 9h2M21 15h2"/></svg></div>
+        <h3 data-es="Consultoría clínica e IA" data-en="Clinical consulting &amp; AI" data-fr="Conseil clinique &amp; IA">Consultoría clínica e IA</h3>
+        <p data-es="Servicios especializados de consultoría en investigación clínica: medical writing, monitorización, búsqueda y selección de sites, optimización de protocolos y automatización de procesos regulatorios." data-en="Specialized clinical research consulting services: medical writing, monitoring, site search and selection, protocol optimization and regulatory process automation." data-fr="Services de conseil spécialisés en recherche clinique : medical writing, monitoring, recherche et sélection de sites, optimisation des protocoles et automatisation des processus réglementaires.">Servicios especializados de consultoría en investigación clínica: medical writing, monitorización, búsqueda y selección de sites, optimización de protocolos y automatización de procesos regulatorios.</p>
+        <ul class="service-list">
+          <li data-es="Medical writing y documentación regulatoria" data-en="Medical writing and regulatory documentation" data-fr="Medical writing et documentation réglementaire">Medical writing y documentación regulatoria</li>
+          <li data-es="Monitorización de ensayos (CRA)" data-en="Trial monitoring (CRA)" data-fr="Monitoring d'essais (ARC)">Monitorización de ensayos (CRA)</li>
+          <li data-es="Búsqueda y selección de sites" data-en="Site search and selection" data-fr="Recherche et sélection de sites">Búsqueda y selección de sites</li>
+          <li data-es="Desarrollo de SOPs y transformación digital" data-en="SOP development and digital transformation" data-fr="Développement de SOP et transformation digitale">Desarrollo de SOPs y transformación digital</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TAKECARE ===== -->
+<section class="takecare section-pad" id="takecare">
+  <div class="wrap">
+    <div class="tc-wrap">
+      <div class="reveal">
+        <span class="tc-badge">TAKECARE</span>
+        <h2 class="tc-title" data-es="Nuestra plataforma para conectar talento y ensayos." data-en="Our platform connecting talent and trials." data-fr="Notre plateforme pour connecter talent et essais.">Nuestra plataforma para conectar <span>talento y ensayos.</span></h2>
+        <p class="section-intro" data-es="TAKECARE es la herramienta tecnológica propia de NextGen. Las enfermeras se registran, se forman y acceden a oportunidades reales. Nosotras seleccionamos, verificamos y desplegamos." data-en="TAKECARE is NextGen's own technology. Nurses register, train and access real opportunities. We select, verify and deploy." data-fr="TAKECARE est l'outil technologique propre de NextGen. Les infirmières s'inscrivent, se forment et accèdent à de vraies opportunités. Nous sélectionnons, vérifions et déployons.">TAKECARE es la herramienta tecnológica propia de NextGen. Las enfermeras se registran, se forman y acceden a oportunidades reales. Nosotras seleccionamos, verificamos y desplegamos.</p>
+        <div class="tc-steps">
+          <div class="tc-step">
+            <div class="tc-step-num">1</div>
+            <div class="tc-step-text">
+              <strong data-es="La enfermera se registra" data-en="The nurse registers" data-fr="L'infirmière s'inscrit">La enfermera se registra</strong>
+              <span data-es="Crea su perfil verificado. El registro de 20€ se reembolsa al completar el primer turno." data-en="Creates a verified profile. The €20 registration is refunded after the first completed shift." data-fr="Elle crée son profil vérifié. Les 20 € d'inscription sont remboursés après le premier service complété.">Crea su perfil verificado. El registro de 20€ se reembolsa al completar el primer turno.</span>
+            </div>
+          </div>
+          <div class="tc-step">
+            <div class="tc-step-num">2</div>
+            <div class="tc-step-text">
+              <strong data-es="Se forma con la NextGen Academy" data-en="Trains with NextGen Academy" data-fr="Elle se forme avec NextGen Academy">Se forma con la NextGen Academy</strong>
+              <span data-es="Accede a webinars en directo y contenido a demanda. Sus certificaciones se vinculan al perfil." data-en="Accesses live webinars and on-demand content. Certifications link to the profile." data-fr="Elle accède aux webinaires en direct et au contenu à la demande. Ses certifications sont liées au profil.">Accede a webinars en directo y contenido a demanda. Sus certificaciones se vinculan al perfil.</span>
+            </div>
+          </div>
+          <div class="tc-step">
+            <div class="tc-step-num">3</div>
+            <div class="tc-step-text">
+              <strong data-es="NextGen la conecta con el ensayo" data-en="NextGen connects her to the trial" data-fr="NextGen la connecte à l'essai">NextGen la conecta con el ensayo</strong>
+              <span data-es="Publicamos las ofertas según la demanda de CROs y farmacéuticas, y desplegamos el perfil adecuado." data-en="We post openings based on demand from CROs and pharma, and deploy the right profile." data-fr="Nous publions les offres selon la demande des CRO et laboratoires, et déployons le profil adéquat.">Publicamos las ofertas según la demanda de CROs y farmacéuticas, y desplegamos el perfil adecuado.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tc-visual reveal">
+        <div class="tc-visual-glow"></div>
+        <div class="tc-modules">
+          <div class="tc-module">
+            <div class="tc-module-name">TAKECARE Connect</div>
+            <div class="tc-module-desc" data-es="Pool de enfermeras verificadas y matching con ensayos activos." data-en="Pool of verified nurses and matching with active trials." data-fr="Pool d'infirmières vérifiées et matching avec les essais actifs.">Pool de enfermeras verificadas y matching con ensayos activos.</div>
+          </div>
+          <div class="tc-module">
+            <div class="tc-module-name">TAKECARE Academy</div>
+            <div class="tc-module-desc" data-es="Formación integrada: GCP, IATA, protocolo y plataformas eCRF." data-en="Integrated training: GCP, IATA, protocol and eCRF platforms." data-fr="Formation intégrée : BPC, IATA, protocole et plateformes eCRF.">Formación integrada: GCP, IATA, protocolo y plataformas eCRF.</div>
+          </div>
+          <div class="tc-module">
+            <div class="tc-module-name">TAKECARE Ops</div>
+            <div class="tc-module-desc" data-es="Seguimiento del proyecto, hitos y comunicación con el centro." data-en="Project tracking, milestones and site communication." data-fr="Suivi du projet, jalons et communication avec le site.">Seguimiento del proyecto, hitos y comunicación con el centro.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== AUDIENCE ===== -->
+<section class="section-pad" id="audience">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="section-eyebrow" data-es="Para quién" data-en="Who it's for" data-fr="Pour qui">Para quién</span>
+      <h2 class="section-title" data-es="Dos lados de la misma misión." data-en="Two sides of the same mission." data-fr="Deux côtés de la même mission.">Dos lados de la misma misión.</h2>
+    </div>
+    <div class="audience-grid">
+      <div class="aud-card reveal">
+        <span class="aud-tag" data-es="Para promotores" data-en="For sponsors" data-fr="Pour les promoteurs">Para promotores</span>
+        <h3 data-es="CROs, farmacéuticas y hospitales" data-en="CROs, pharma and hospitals" data-fr="CRO, laboratoires et hôpitaux">CROs, farmacéuticas y hospitales</h3>
+        <p data-es="¿Necesitas personal clínico especializado y verificado para tu ensayo, sin la curva de aprendizaje?" data-en="Need specialized, verified clinical staff for your trial, without the learning curve?" data-fr="Besoin de personnel clinique spécialisé et vérifié pour votre essai, sans la courbe d'apprentissage ?">¿Necesitas personal clínico especializado y verificado para tu ensayo, sin la curva de aprendizaje?</p>
+        <ul>
+          <li data-es="Perfiles certificados GCP listos desde el día 1" data-en="GCP-certified profiles ready from day 1" data-fr="Profils certifiés BPC prêts dès le jour 1">Perfiles certificados GCP listos desde el día 1</li>
+          <li data-es="Un PM senior como punto único de contacto" data-en="A senior PM as your single point of contact" data-fr="Un PM senior comme point de contact unique">Un PM senior como punto único de contacto</li>
+          <li data-es="Cobertura en toda España y ensayos descentralizados" data-en="Coverage across Spain and decentralized trials" data-fr="Couverture dans toute l'Espagne et essais décentralisés">Cobertura en toda España y ensayos descentralizados</li>
+        </ul>
+      </div>
+      <div class="aud-card reveal">
+        <span class="aud-tag" data-es="Para enfermeras" data-en="For nurses" data-fr="Pour les infirmières">Para enfermeras</span>
+        <h3 data-es="Enfermeras de investigación" data-en="Research nurses" data-fr="Infirmières de recherche">Enfermeras de investigación</h3>
+        <p data-es="¿Quieres formarte y trabajar en ensayos clínicos con condiciones transparentes y acceso a oportunidades reales?" data-en="Want to train and work in clinical trials with transparent terms and access to real opportunities?" data-fr="Vous voulez vous former et travailler dans les essais cliniques avec des conditions transparentes et un accès à de vraies opportunités ?">¿Quieres formarte y trabajar en ensayos clínicos con condiciones transparentes y acceso a oportunidades reales?</p>
+        <ul>
+          <li data-es="Formación certificada con la NextGen Academy" data-en="Certified training with NextGen Academy" data-fr="Formation certifiée avec NextGen Academy">Formación certificada con la NextGen Academy</li>
+          <li data-es="Registro de 20€ reembolsable al primer turno" data-en="€20 registration refunded after the first shift" data-fr="Inscription de 20 € remboursée après le premier service">Registro de 20€ reembolsable al primer turno</li>
+          <li data-es="Oportunidades en toda la península" data-en="Opportunities across the country" data-fr="Des opportunités dans tout le pays">Oportunidades en toda la península</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="section-pad" id="faq" style="background:var(--cloud);">
+  <div class="wrap">
+    <div class="reveal" style="text-align:center;">
+      <span class="section-eyebrow" data-es="Preguntas frecuentes" data-en="FAQ" data-fr="FAQ" style="display:block;">Preguntas frecuentes</span>
+      <h2 class="section-title" data-es="Lo que más nos preguntan." data-en="What people ask us most." data-fr="Ce qu'on nous demande le plus." style="margin:0 auto;">Lo que más nos preguntan.</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q"><span data-es="¿Qué diferencia a NextGen de una agencia de staffing?" data-en="How is NextGen different from a staffing agency?" data-fr="Qu'est-ce qui différencie NextGen d'une agence de placement ?">¿Qué diferencia a NextGen de una agencia de staffing?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><p data-es="No enviamos currículums. Reclutamos, formamos y certificamos a cada profesional antes de desplegarla, y asignamos un Project Manager senior a cada proyecto. El cliente recibe perfiles listos para operar, no candidatos por revisar." data-en="We don't send résumés. We recruit, train and certify each professional before deployment, and assign a senior Project Manager to every project. The client receives profiles ready to operate, not candidates to review." data-fr="Nous n'envoyons pas de CV. Nous recrutons, formons et certifions chaque professionnelle avant le déploiement, et assignons un chef de projet senior à chaque projet. Le client reçoit des profils prêts à opérer, pas des candidates à évaluer.">No enviamos currículums. Reclutamos, formamos y certificamos a cada profesional antes de desplegarla, y asignamos un Project Manager senior a cada proyecto. El cliente recibe perfiles listos para operar, no candidatos por revisar.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span data-es="¿Qué es TAKECARE exactamente?" data-en="What exactly is TAKECARE?" data-fr="Qu'est-ce que TAKECARE exactement ?">¿Qué es TAKECARE exactamente?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><p data-es="Es nuestra plataforma propia para gestionar el pool de enfermeras: registro, formación de la Academy y acceso a oportunidades. No es una bolsa de empleo abierta: nosotras publicamos las ofertas según la demanda real de los clientes y seleccionamos el perfil adecuado." data-en="It's our own platform to manage the nurse pool: registration, Academy training and access to opportunities. It's not an open job board: we post openings based on real client demand and select the right profile." data-fr="C'est notre plateforme propre pour gérer le pool d'infirmières : inscription, formation de l'Academy et accès aux opportunités. Ce n'est pas une bourse d'emploi ouverte : nous publions les offres selon la demande réelle des clients et sélectionnons le profil adéquat.">Es nuestra plataforma propia para gestionar el pool de enfermeras: registro, formación de la Academy y acceso a oportunidades. No es una bolsa de empleo abierta: nosotras publicamos las ofertas según la demanda real de los clientes y seleccionamos el perfil adecuado.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span data-es="Soy enfermera. ¿Cómo me uno al pool?" data-en="I'm a nurse. How do I join the pool?" data-fr="Je suis infirmière. Comment rejoindre le pool ?">Soy enfermera. ¿Cómo me uno al pool?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><p data-es="Reserva una llamada con nosotras a través de esta web. Te explicamos el proceso de registro, la formación disponible y cómo acceder a las oportunidades. El registro tiene un coste de 20€ que se reembolsa íntegramente al completar tu primer turno." data-en="Book a call with us through this site. We'll walk you through registration, available training and how to access opportunities. Registration costs €20, fully refunded once you complete your first shift." data-fr="Réservez un appel avec nous via ce site. Nous vous expliquons l'inscription, la formation disponible et comment accéder aux opportunités. L'inscription coûte 20 €, intégralement remboursés une fois votre premier service complété.">Reserva una llamada con nosotras a través de esta web. Te explicamos el proceso de registro, la formación disponible y cómo acceder a las oportunidades. El registro tiene un coste de 20€ que se reembolsa íntegramente al completar tu primer turno.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span data-es="¿En qué zonas operáis?" data-en="Where do you operate?" data-fr="Dans quelles zones opérez-vous ?">¿En qué zonas operáis?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><p data-es="Operamos en toda España y en Francia, con planes de expansión a Portugal, Italia y el resto de Europa. Cubrimos ensayos presenciales en hospitales y centros, así como ensayos descentralizados (DCT) en el domicilio del paciente." data-en="We operate across Spain and in France, with expansion plans to Portugal, Italy and the rest of Europe. We cover on-site trials in hospitals and centers, as well as decentralized trials (DCT) at the patient's home." data-fr="Nous opérons dans toute l'Espagne et en France, avec des projets d'expansion vers le Portugal, l'Italie et le reste de l'Europe. Nous couvrons les essais en présentiel dans les hôpitaux et centres, ainsi que les essais décentralisés (DCT) au domicile du patient.">Operamos en toda España y en Francia, con planes de expansión a Portugal, Italia y el resto de Europa. Cubrimos ensayos presenciales en hospitales y centros, así como ensayos descentralizados (DCT) en el domicilio del paciente.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span data-es="¿Cómo empezamos a trabajar juntos?" data-en="How do we start working together?" data-fr="Comment commençons-nous à travailler ensemble ?">¿Cómo empezamos a trabajar juntos?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><p data-es="Reserva una llamada de 30 minutos. Nos cuentas tu necesidad (un ensayo, un perfil, una formación) y te proponemos cómo NextGen puede resolverla. Sin compromiso." data-en="Book a 30-minute call. Tell us your need (a trial, a profile, a training) and we'll propose how NextGen can solve it. No commitment." data-fr="Réservez un appel de 30 minutes. Dites-nous votre besoin (un essai, un profil, une formation) et nous vous proposons comment NextGen peut le résoudre. Sans engagement.">Reserva una llamada de 30 minutos. Nos cuentas tu necesidad (un ensayo, un perfil, una formación) y te proponemos cómo NextGen puede resolverla. Sin compromiso.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section class="contact section-pad" id="contact">
+  <div class="wrap contact-inner">
+    <span class="section-eyebrow" data-es="Hablemos" data-en="Let's talk" data-fr="Parlons-en" style="display:block;">Hablemos</span>
+    <h2 data-es="Cuéntanos qué necesitas." data-en="Tell us what you need." data-fr="Dites-nous ce dont vous avez besoin." >Cuéntanos qué necesitas.</h2>
+    <p data-es="Reserva una llamada de 30 minutos. Sin compromiso, sin formularios eternos. Elige el hueco que mejor te venga." data-en="Book a 30-minute call. No commitment, no endless forms. Pick the slot that works for you." data-fr="Réservez un appel de 30 minutes. Sans engagement, sans formulaires interminables. Choisissez le créneau qui vous convient.">Reserva una llamada de 30 minutos. Sin compromiso, sin formularios eternos. Elige el hueco que mejor te venga.</p>
+    <!-- Calendly inline widget -->
+    <div class="calendly-wrap">
+      <div class="calendly-inline-widget" data-url="https://calendly.com/nextgen-executiveteam/30min" style="min-width:320px;height:620px;"></div>
+    </div>
+    <p class="contact-alt" data-es="¿Prefieres escribirnos? Estamos a un correo de distancia: <a href=&quot;mailto:nextgen.executiveteam@gmail.com&quot;>nextgen.executiveteam@gmail.com</a>" data-en="Prefer to write? We're just one email away: <a href=&quot;mailto:nextgen.executiveteam@gmail.com&quot;>nextgen.executiveteam@gmail.com</a>" data-fr="Vous préférez écrire ? Nous sommes à un email de vous : <a href=&quot;mailto:nextgen.executiveteam@gmail.com&quot;>nextgen.executiveteam@gmail.com</a>">¿Prefieres escribirnos? Estamos a un correo de distancia: <a href="mailto:nextgen.executiveteam@gmail.com">nextgen.executiveteam@gmail.com</a></p>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <svg viewBox="0 0 100 100" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+            <line x1="34" y1="30" x2="62" y2="30" stroke="#7EC8A0" stroke-width="4" stroke-linecap="round"/>
+            <line x1="34" y1="30" x2="20" y2="58" stroke="#7EC8A0" stroke-width="4" stroke-linecap="round"/>
+            <line x1="20" y1="58" x2="34" y2="80" stroke="#7EC8A0" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="34" cy="30" r="9" fill="#7EC8A0"/>
+            <circle cx="62" cy="30" r="6.5" fill="#7EC8A0" opacity="0.6"/>
+            <circle cx="20" cy="58" r="6.5" fill="#7EC8A0" opacity="0.6"/>
+            <circle cx="34" cy="80" r="11" fill="#7EC8A0"/>
+            <circle cx="34" cy="80" r="5" fill="#fff"/>
+          </svg>
+          <span class="nav-logo-text">NEXTGEN <span style="color:rgba(255,255,255,0.6)">Clinical Insights</span></span>
+        </div>
+        <p class="footer-tagline">“Precision in care. Excellence in execution.”</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4 data-es="Navegación" data-en="Navigation" data-fr="Navigation">Navegación</h4>
+          <a href="#about" data-es="Quiénes somos" data-en="About" data-fr="À propos">Quiénes somos</a>
+          <a href="#services" data-es="Servicios" data-en="Services" data-fr="Services">Servicios</a>
+          <a href="#takecare" data-es="TAKECARE" data-en="TAKECARE" data-fr="TAKECARE">TAKECARE</a>
+          <a href="#faq" data-es="Preguntas" data-en="FAQ" data-fr="FAQ">Preguntas</a>
+        </div>
+        <div class="footer-col">
+          <h4 data-es="Contacto" data-en="Contact" data-fr="Contact">Contacto</h4>
+          <a href="#contact" data-es="Reservar llamada" data-en="Book a call" data-fr="Réserver un appel">Reservar llamada</a>
+          <a href="mailto:nextgen.executiveteam@gmail.com">nextgen.executiveteam@gmail.com</a>
+          <a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 NextGen Clinical Insights, S.L.</span>
+      <span data-es="Madrid · París · Europa" data-en="Madrid · Paris · Europe" data-fr="Madrid · Paris · Europe">Madrid · París · Europa</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Calendly script -->
+<link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
+<script src="https://assets.calendly.com/assets/external/widget.js" async></script>
+
+<script>
+  // Nav scroll state
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // Mobile menu
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.parentElement;
+      const ans = q.nextElementSibling;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => { i.classList.remove('open'); i.querySelector('.faq-a').style.maxHeight = null; });
+      if (!isOpen) { item.classList.add('open'); ans.style.maxHeight = ans.scrollHeight + 'px'; }
+    });
+  });
+
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Language toggle
+  const langCycle = ['es', 'en', 'fr'];
+  const langBtnLabel = { es: 'EN', en: 'FR', fr: 'ES' };
+  let lang = 'es';
+  const langToggle = document.getElementById('langToggle');
+  langToggle.textContent = langBtnLabel[lang];
+  langToggle.addEventListener('click', () => {
+    const next = langCycle[(langCycle.indexOf(lang) + 1) % langCycle.length];
+    lang = next;
+    langToggle.textContent = langBtnLabel[lang];
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-es]').forEach(el => {
+      const val = el.getAttribute('data-' + lang);
+      if (val !== null) el.innerHTML = val;
+    });
+  });
+</script>
+</body>
+</html>
